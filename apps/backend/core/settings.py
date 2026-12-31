@@ -10,7 +10,7 @@ class CoreSettings(BaseSettings):
 
     debug: bool = False
     log_level: str = "INFO"
-    host: str = "0.0.0.0"
+    host: str = "127.0.0.1"
     port: int = 8000
 
     # Optional in-process ONNX Runtime INT8 Privacy Filter (contextual NER).
