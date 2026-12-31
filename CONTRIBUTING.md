@@ -6,7 +6,7 @@ Thank you for contributing to [**PromptVeil**](https://github.com/adamsbarry18/p
 
 Prerequisites:
 - Python 3.12+ and [uv](https://docs.astral.sh/uv/)
-- Node.js 22+ / 24 LTS and npm
+- Node.js >= 24 and npm >= 11
 - Optional: Docker Desktop & Tesseract OCR (`eng` + `fra`)
 
 ```bash

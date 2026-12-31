@@ -28,6 +28,10 @@
   },
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=24",
+    "npm": ">=11"
+  },
   "scripts": {
     "dev": "npm run build:assets && wxt",
     "dev:chrome": "npm run build:assets && wxt --browser chrome",
