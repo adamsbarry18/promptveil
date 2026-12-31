@@ -18,6 +18,11 @@ XLSX_MIME_TYPES = frozenset(
         "application/vnd.openxmlformats-officedocument.spreadsheetml.template",
     }
 )
+DOCX_MIME_TYPES = frozenset(
+    {
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    }
+)
 IMAGE_MIME_TYPES = frozenset(
     {
         "image/png",
@@ -41,6 +46,7 @@ TEXT_MIME_TYPES = frozenset(
 )
 
 XLSX_EXTENSIONS = frozenset({".xlsx", ".xlsm", ".xltx"})
+DOCX_EXTENSIONS = frozenset({".docx"})
 IMAGE_EXTENSIONS = frozenset({".png", ".jpg", ".jpeg", ".webp"})
 TEXT_EXTENSIONS = frozenset(
     {
@@ -53,6 +59,24 @@ TEXT_EXTENSIONS = frozenset(
         ".jsonl",
         ".xml",
         ".log",
+        ".yaml",
+        ".yml",
+        ".toml",
+        ".ini",
+        ".env",
+        ".cfg",
+        ".conf",
+        ".sql",
+        ".py",
+        ".js",
+        ".ts",
+        ".jsx",
+        ".tsx",
+        ".html",
+        ".htm",
+        ".css",
+        ".sh",
+        ".properties",
     }
 )
 
@@ -76,12 +100,16 @@ def classify_file_bytes(*, file_name: str, file_bytes: bytes) -> FileClassificat
         raise ValueError("Uploaded file is empty")
 
     detected_mime = detect_mime_type(file_bytes)
+    file_basename = Path(file_name or "").name.lower()
     extension = Path(file_name or "").suffix.lower()
+    is_env_dotfile = file_basename == ".env" or file_basename.startswith(".env.")
 
     if detected_mime in PDF_MIME_TYPES:
         return FileClassification(file_kind="pdf", mime_type=detected_mime)
     if detected_mime in XLSX_MIME_TYPES:
         return FileClassification(file_kind="xlsx", mime_type=detected_mime)
+    if detected_mime in DOCX_MIME_TYPES:
+        return FileClassification(file_kind="docx", mime_type=detected_mime)
     if detected_mime in IMAGE_MIME_TYPES:
         return FileClassification(file_kind="image", mime_type=detected_mime)
 
@@ -90,15 +118,22 @@ def classify_file_bytes(*, file_name: str, file_bytes: bytes) -> FileClassificat
         return FileClassification(file_kind="pdf", mime_type="application/pdf")
     if _is_ooxml_zip(file_bytes) and extension in XLSX_EXTENSIONS:
         return FileClassification(file_kind="xlsx", mime_type="application/zip")
+    if _is_ooxml_zip(file_bytes) and extension in DOCX_EXTENSIONS:
+        return FileClassification(
+            file_kind="docx",
+            mime_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        )
 
     image_mime = _detect_image_mime_from_signature(file_bytes)
     if image_mime and (extension in IMAGE_EXTENSIONS or not extension):
         return FileClassification(file_kind="image", mime_type=image_mime)
 
-    if detected_mime in TEXT_MIME_TYPES and (extension in TEXT_EXTENSIONS or not extension):
+    if (detected_mime in TEXT_MIME_TYPES or detected_mime.startswith("text/")) and (
+        extension in TEXT_EXTENSIONS or is_env_dotfile or not extension
+    ):
         return FileClassification(file_kind="text", mime_type=detected_mime)
 
-    if extension in TEXT_EXTENSIONS and _looks_like_text(file_bytes):
+    if (extension in TEXT_EXTENSIONS or is_env_dotfile) and _looks_like_text(file_bytes):
         return FileClassification(file_kind="text", mime_type="text/plain")
 
     raise ValueError(f"Unsupported file content type '{detected_mime}'")

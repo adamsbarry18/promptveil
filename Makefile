@@ -1,31 +1,75 @@
-.PHONY: help setup setup-onnx dev-backend dev-ext test test-backend test-ext lint validate-rules sync-rules validate-agents sync-agents build-ext-chrome build-ext-edge build-ext-firefox docker-up docker-up-onnx docker-down
+.DEFAULT_GOAL := setup
+
+.PHONY: help setup setup-env install-backend setup-onnx install-ext create-aliases remove-aliases \
+	dev-backend dev-ext build-ext build-ext-chrome build-ext-edge build-ext-firefox \
+	test test-backend test-ext lint validate-rules sync-rules validate-agents sync-agents \
+	check openapi health docker-up docker-up-onnx docker-dev docker-logs docker-down clean
 
 help: ## Show available commands
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-22s\033[0m %s\n", $$1, $$2}'
 
-setup: ## Install dependencies for backend and extension
-	cd apps/backend && uv sync --group dev
-	@if command -v npm >/dev/null 2>&1; then cd apps/extension && npm install; else echo "npm not found; skip extension install"; fi
+setup: setup-env install-backend install-ext sync-rules sync-agents create-aliases ## Full one-command bootstrap (.env, deps, sync, shell aliases)
+	@echo ""
+	@echo "PromptVeil setup complete."
+	@echo "Next steps:"
+	@echo "  1. Reload shell shortcuts : source ~/.zshrc   (or ~/.bashrc)"
+	@echo "  2. Start analysis server  : make dev-backend  (or make docker-up / pv-up)"
+	@echo "  3. Build extension        : make build-ext    (or pv-build)"
 
-setup-onnx: ## Install backend including optional in-process ONNX runtime dependencies
+setup-env: ## Create apps/backend/.env from .env.example if missing
+	@if [ ! -f apps/backend/.env ]; then \
+		cp apps/backend/.env.example apps/backend/.env; \
+		echo "Created apps/backend/.env from apps/backend/.env.example"; \
+	else \
+		echo "apps/backend/.env already exists (kept as-is)"; \
+	fi
+
+install-backend: ## Install backend Python dependencies (uv)
+	cd apps/backend && uv sync --group dev
+
+setup-onnx: ## Install backend including optional in-process ONNX dependencies
 	cd apps/backend && uv sync --group dev --extra onnx
 
-dev-backend: ## Run unified FastAPI backend locally with reload
-	cd apps/backend && uv run uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
+install-ext: ## Install browser extension dependencies (npm)
+	@if command -v npm >/dev/null 2>&1; then \
+		cd apps/extension && npm install; \
+	else \
+		echo "npm not found; skip extension install (requires Node >= 24, npm >= 11)"; \
+	fi
+
+create-aliases: ## Install managed pv-* shell shortcuts
+	./scripts/create_aliases.sh
+
+remove-aliases: ## Remove managed pv-* shell shortcuts
+	./scripts/create_aliases.sh --uninstall
+
+dev-backend: setup-env ## Run unified analysis backend locally with reload
+	cd apps/backend && uv run uvicorn api.main:app --host 127.0.0.1 --port 8000 --reload
 
 dev-ext: ## Run browser extension in dev mode (Chrome)
 	cd apps/extension && npm run dev
 
+build-ext: build-ext-chrome build-ext-edge build-ext-firefox ## Build extension for Chrome, Edge, and Firefox
+
+build-ext-chrome: ## Build extension for Chrome (MV3)
+	cd apps/extension && npm run build:chrome
+
+build-ext-edge: ## Build extension for Edge (MV3)
+	cd apps/extension && npm run build:edge
+
+build-ext-firefox: ## Build extension for Firefox
+	cd apps/extension && npm run build:firefox
+
 test: test-backend test-ext ## Run all test suites
 
-test-backend: ## Run unified FastAPI backend tests
+test-backend: ## Run backend tests
 	cd apps/backend && uv run pytest
 
 test-ext: ## Run extension unit tests
 	cd apps/extension && npm test
 
-lint: ## Run linters and type checks
-	cd apps/backend && uv run ruff check api core domain/shield/engines tests && uv run mypy api core domain/shield/engines
+lint: ## Run linters, type checks, and backend security scan
+	cd apps/backend && uv run ruff check api core domain/shield/engines tests && uv run mypy api core domain/shield/engines && uv run bandit -c pyproject.toml -r api core domain/shield/engines -ll
 	@if command -v npm >/dev/null 2>&1; then cd apps/extension && npm run lint && npm run typecheck; else echo "npm not found; skip extension lint"; fi
 
 validate-rules: ## Validate and check sync of provider and policy JSON catalogs
@@ -41,20 +85,29 @@ validate-agents: ## Validate AGENTS.md, .agents/skills, .cursor rules/agents, an
 sync-agents: ## Sync .agents/skills into .cursor/skills
 	python3 scripts/sync_agent_skills.py
 
-build-ext-chrome: ## Build extension for Chrome (MV3)
-	cd apps/extension && npm run build:chrome
+check: validate-rules validate-agents lint test ## Run full local pre-PR verification suite
 
-build-ext-edge: ## Build extension for Edge (MV3)
-	cd apps/extension && npm run build:edge
+openapi: ## Regenerate apps/backend/openapi.json
+	cd apps/backend && uv run python scripts/export_openapi.py
 
-build-ext-firefox: ## Build extension for Firefox
-	cd apps/extension && npm run build:firefox
+health: ## Check running analysis backend health endpoint
+	curl -sf http://localhost:8000/health | python3 -m json.tool
 
-docker-up: ## Start unified backend stack (Presidio + Builtin + Files OCR)
+docker-up: ## Start unified backend container (Presidio + Builtin + Files OCR)
 	docker compose up --build -d
 
-docker-up-onnx: ## Start unified backend with in-process ONNX INT8 Privacy Filter enabled
+docker-up-onnx: ## Start unified backend container with in-process ONNX INT8 enabled
 	ENABLE_ONNX=true docker compose up --build -d
+
+docker-dev: ## Start backend container in live-reload dev mode
+	docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+
+docker-logs: ## Stream backend container logs
+	docker compose logs -f backend
 
 docker-down: ## Stop Docker Compose stack
 	docker compose down
+
+clean: ## Remove local build outputs and caches
+	rm -rf apps/extension/.output apps/extension/.wxt apps/extension/tsconfig.tsbuildinfo
+	rm -rf apps/backend/.pytest_cache apps/backend/.mypy_cache apps/backend/.ruff_cache

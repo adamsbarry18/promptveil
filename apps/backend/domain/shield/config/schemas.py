@@ -17,7 +17,7 @@ PdfArtifactMode = Literal["inline", "external", "auto"]
 class EntityAllowlist(BaseModel):
     """Entity allowlist for shield detection (schema identity only).
 
-    Cutoffs live in the calibration artifact ``thresholds`` — never here.
+    Cutoffs live in the calibration artifact ``thresholds`` - never here.
     """
 
     model_config = _FROZEN

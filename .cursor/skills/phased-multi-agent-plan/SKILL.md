@@ -9,7 +9,7 @@ description: >-
 
 # Phased Multi-Agent Plan
 
-Author a **phased plan** executed across separate agent chats. The user invokes short slash prompts — agents maintain Done when, Handoff, Progress, and Review findings directly inside the plan file.
+Author a **phased plan** executed across separate agent chats. The user invokes short slash prompts - agents maintain Done when, Handoff, Progress, and Review findings directly inside the plan file.
 
 ## Artifacts
 
@@ -37,7 +37,7 @@ Never store plans inside `apps/`, `packages/`, or `docs/`.
 1. Start from [references/plan-template.md](references/plan-template.md).
 2. Include all required sections: **Usage**, **Principles**, **Quick Start**, **Locked architecture**, **Orchestration**, **Phases** (Goal, Brief, Scope, Out of scope, Files, Done when, Handoff stub), and **Progress**.
 3. Define **Out of scope** as explicitly as **Scope**.
-4. Enforce product-surface hygiene per [references/product-surface.md](references/product-surface.md) — durable semantic vocabulary only inside `apps/`, `packages/`, and `docs/`.
+4. Enforce product-surface hygiene per [references/product-surface.md](references/product-surface.md) - durable semantic vocabulary only inside `apps/`, `packages/`, and `docs/`.
 5. Do not emit walls of copy-paste prompts. End with a short **Usage** block pointing to concrete slash commands:
 
 ```markdown

@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from typing import Any, Protocol
 
+import spacy
 from presidio_analyzer import AnalyzerEngine, EntityRecognizer, RecognizerResult
 from presidio_analyzer.nlp_engine import NlpEngineProvider, SpacyNlpEngine
 from presidio_analyzer.recognizer_registry import RecognizerRegistryProvider
-import spacy
 
 from core.logger import get_logger
 from domain.shield.contract import (

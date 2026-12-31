@@ -15,7 +15,7 @@ from core.config.types import DocumentType
 class DocumentSpec[T: BaseModel]:
     """Load contract for defaults, offline policy, and contract documents.
 
-    Use :func:`core.config.store.load_document` — do not reimplement
+    Use :func:`core.config.store.load_document` - do not reimplement
     resolve + cache per domain. Promoted artifacts use :class:`TaskSpec`.
     """
 

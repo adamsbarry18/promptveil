@@ -154,13 +154,14 @@ def analyze_image_file_with_shield(
 
 def _open_image(image_bytes: bytes) -> Any:
     try:
-        from PIL import Image
+        from PIL import Image, ImageOps
     except ModuleNotFoundError as exc:  # pragma: no cover - runtime guard
         raise ValueError("Pillow is required for image redaction.") from exc
 
     try:
         with io.BytesIO(image_bytes) as stream:
-            image = Image.open(stream)
+            image: Any = Image.open(stream)
+            input_format = getattr(image, "format", None)
             image_pixels = int(image.width) * int(image.height)
             max_image_pixels = get_shield_bundle().resource_limits.max_image_pixels
             if image_pixels > max_image_pixels:
@@ -168,9 +169,26 @@ def _open_image(image_bytes: bytes) -> Any:
                     f"Image exceeds pixel limit ({image_pixels} > {max_image_pixels})."
                 )
             image.load()
+            transposed = ImageOps.exif_transpose(image)
+            if transposed is not None:
+                image = transposed
+            if input_format:
+                image.format = input_format
         return image
     except Exception as exc:
         raise ValueError(f"Invalid image payload: {exc}") from exc
+
+
+def _prepare_image_for_ocr(image: Any) -> Any:
+    """Composite transparent images onto a white background before RGB conversion."""
+    has_alpha = image.mode in {"RGBA", "LA"} or "transparency" in getattr(image, "info", {})
+    if not has_alpha:
+        return image.convert("RGB")
+    from PIL import Image
+
+    rgba = image.convert("RGBA")
+    background = Image.new("RGBA", rgba.size, (255, 255, 255, 255))
+    return Image.alpha_composite(background, rgba).convert("RGB")
 
 
 def _extract_ocr_result(
@@ -182,8 +200,8 @@ def _extract_ocr_result(
         raise ValueError("Tesseract OCR is not installed in AI runtime.")
 
     with tempfile.NamedTemporaryFile(suffix=".png") as tmp_input:
-        image.convert("RGB").save(tmp_input.name, format="PNG")
-        command = ["tesseract", tmp_input.name, "stdout", "--oem", "1", "--psm", "6"]
+        _prepare_image_for_ocr(image).save(tmp_input.name, format="PNG")
+        command = ["tesseract", tmp_input.name, "stdout", "--oem", "1", "--psm", "11"]
         if languages:
             command.extend(["-l", "+".join(languages)])
         command.append("tsv")
@@ -218,8 +236,9 @@ def _resolve_tesseract_languages(requested_languages: list[str] | None) -> list[
     resolved = [code for code in requested_codes if code in available_languages]
     if resolved:
         return resolved
-    if "eng" in available_languages:
-        return ["eng"]
+    bilingual_default: list[str] = [code for code in ("fra", "eng") if code in available_languages]
+    if bilingual_default:
+        return bilingual_default
     return []
 
 
@@ -252,6 +271,9 @@ def _parse_tesseract_tsv(tsv_text: str) -> dict[str, list[Any]]:
         "width": [],
         "height": [],
         "conf": [],
+        "block_num": [],
+        "par_num": [],
+        "line_num": [],
     }
     if not tsv_text.strip():
         return result
@@ -268,6 +290,9 @@ def _parse_tesseract_tsv(tsv_text: str) -> dict[str, list[Any]]:
         result["width"].append(safe_int(row.get("width")))
         result["height"].append(safe_int(row.get("height")))
         result["conf"].append(safe_float(row.get("conf")))
+        result["block_num"].append(safe_int(row.get("block_num")))
+        result["par_num"].append(safe_int(row.get("par_num")))
+        result["line_num"].append(safe_int(row.get("line_num")))
 
     return result
 

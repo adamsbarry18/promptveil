@@ -23,10 +23,19 @@ export class NetworkAnalyzer {
 
   setup(): void {
     this.isActive = true;
+    document.documentElement?.setAttribute(INTERCEPTOR_NONCE_ATTR, this.nonce);
+
     this.listener = (event: MessageEvent) => {
       if (!this.isActive || event.source !== window) return;
       const data = event.data as Record<string, unknown> | null;
-      if (!data || data.__pvNonce !== this.nonce) return;
+      if (!data) return;
+
+      if (data.type === MSG.INTERCEPTOR_BOOT) {
+        this.sendHandshake();
+        return;
+      }
+
+      if (data.__pvNonce !== this.nonce) return;
 
       if (data.type === MSG.REQUEST_CONFIGS) {
         this.pushProviderConfigs();
@@ -47,23 +56,28 @@ export class NetworkAnalyzer {
       }
     };
     window.addEventListener('message', this.listener);
+    this.sendHandshake();
   }
 
   injectInterceptor(): void {
     if (!browser.runtime?.getURL) return;
-    document.getElementById(INTERCEPTOR_SCRIPT_ID)?.remove();
+    try {
+      document.getElementById(INTERCEPTOR_SCRIPT_ID)?.remove();
 
-    const script = document.createElement('script');
-    script.id = INTERCEPTOR_SCRIPT_ID;
-    script.src = browser.runtime.getURL('/request-interceptor.js');
-    script.setAttribute(INTERCEPTOR_NONCE_ATTR, this.nonce);
-    script.onload = () => script.remove();
-    (document.head || document.documentElement).appendChild(script);
+      const script = document.createElement('script');
+      script.id = INTERCEPTOR_SCRIPT_ID;
+      script.src = browser.runtime.getURL('/request-interceptor.js');
+      script.setAttribute(INTERCEPTOR_NONCE_ATTR, this.nonce);
+      script.onload = () => script.remove();
+      (document.head || document.documentElement).appendChild(script);
+    } catch {
+      // Blocked by strict CSP / Trusted Types; native world: "MAIN" content script handles interception.
+    }
   }
 
-  pushProviderConfigs(): void {
+  private buildProvidersPayload() {
     const provider = this.getCurrentProvider();
-    const providers = provider
+    return provider
       ? [
           {
             id: provider.id,
@@ -76,10 +90,36 @@ export class NetworkAnalyzer {
           },
         ]
       : [];
+  }
+
+  private sendHandshake(): void {
+    window.postMessage(
+      {
+        type: MSG.HANDSHAKE,
+        providers: this.buildProvidersPayload(),
+        __pvNonce: this.nonce,
+      },
+      window.location.origin,
+    );
+  }
+
+  pushProviderConfigs(): void {
     window.postMessage(
       {
         type: MSG.PROVIDER_CONFIGS,
-        providers,
+        providers: this.buildProvidersPayload(),
+        __pvNonce: this.nonce,
+      },
+      window.location.origin,
+    );
+  }
+
+  approvePromptOnce(prompt: string): void {
+    if (!prompt.trim()) return;
+    window.postMessage(
+      {
+        type: MSG.APPROVE_PROMPT,
+        prompt,
         __pvNonce: this.nonce,
       },
       window.location.origin,
@@ -123,6 +163,15 @@ export class NetworkAnalyzer {
       this.reply(requestId, { action: 'allow', resolution: 'proceed_original' });
       return;
     }
+
+    window.postMessage(
+      {
+        type: MSG.AWAITING_USER,
+        requestId,
+        __pvNonce: this.nonce,
+      },
+      window.location.origin,
+    );
 
     const resolution: ModalResolution = await this.ui.showPolicyModal({
       result,

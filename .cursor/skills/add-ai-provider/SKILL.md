@@ -9,7 +9,7 @@ description: >-
 
 # Add or Update an AI Provider
 
-PromptVeil uses a declarative JSON catalog at `packages/provider-rules/providers.json` — adding a provider requires zero backend changes.
+PromptVeil uses a declarative JSON catalog at `packages/provider-rules/providers.json` - adding a provider requires zero backend changes.
 
 Reference: [docs/add-provider.md](../../../docs/add-provider.md) and `packages/provider-rules/schema/provider.schema.json`.
 

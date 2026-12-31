@@ -14,12 +14,13 @@ npm run build:chrome   # or build:edge / build:firefox
 
 Load `.output/chrome-mv3/` as an unpacked extension in Chrome/Edge (or `.output/firefox-mv2/` in Firefox).
 
-## Mode 2: Hybrid Unified Backend (Docker — Recommended)
+## Mode 2: Hybrid Unified Backend (Docker - Recommended)
 
 Starts **one single container** containing FastAPI, Presidio, `BuiltinSpanDetector`, `libmagic`, Poppler, and Tesseract OCR (`eng` + `fra`).
 
 ```bash
-cp .env.example .env
+# Optional: customize backend runtime settings (or pass BACKEND_PORT=8080 make docker-up)
+cp apps/backend/.env.example apps/backend/.env
 make docker-up
 ```
 

@@ -4,8 +4,8 @@ This directory is the **single source of truth (SSOT)** for PromptVeil's reusabl
 
 ## Structure
 
-- `skills/<name>/SKILL.md` — On-demand multi-step workflows (progressive disclosure).
-- `skills/<name>/references/` — Supporting checklists and templates loaded only when needed.
+- `skills/<name>/SKILL.md` - On-demand multi-step workflows (progressive disclosure).
+- `skills/<name>/references/` - Supporting checklists and templates loaded only when needed.
 
 ## Cross-Tool Architecture
 

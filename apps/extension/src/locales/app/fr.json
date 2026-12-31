@@ -1,7 +1,7 @@
 {
   "brand": {
     "name": "PromptVeil",
-    "tagline": "Bouclier IA local-first"
+    "tagline": "Bouclier de confidentialité IA"
   },
   "tabs": {
     "shield": "Bouclier",
@@ -11,19 +11,20 @@
   },
   "status": {
     "hybrid": "Hybride",
-    "local": "Local seul",
-    "backend": "FastAPI",
+    "local": "Local",
+    "backend": "Serveur",
     "offline": "Hors ligne",
     "paused": "En pause",
     "connected": "Connecté",
     "unreachable": "Injoignable",
     "protected": "Protégé",
+    "notProtected": "Non protégé",
     "disabled": "Désactivé",
-    "notAiSite": "Site standard"
+    "notAiSite": "Site non configuré"
   },
   "shield": {
     "currentSite": "Onglet actif",
-    "notAiDescription": "Ouvrez ChatGPT, Claude ou Mistral Le Chat pour activer la protection.",
+    "notAiDescription": "Ouvrez ChatGPT, Claude, Gemini, Grok, Perplexity, DeepSeek ou Mistral Le Chat, ou ajoutez ce site dans l'onglet IA.",
     "quickMode": "Mode rapide",
     "modePolicy": "Selon règles",
     "modeSanitize": "Anonymiser",
@@ -35,11 +36,19 @@
     "sanitized": "Anonymisés",
     "blocked": "Bloqués",
     "alerted": "Alertés",
-    "engineStatus": "Moteur backend",
+    "engineStatus": "Serveur d'analyse",
     "checkNow": "Tester",
     "promptsActive": "Prompts protégés",
     "filesActive": "Fichiers protégés",
-    "filesBackendNote": "Lancez le backend FastAPI pour analyser PDF/XLSX/OCR."
+    "filesServerRequired": "Fichiers : serveur requis",
+    "filesServerOffline": "Fichiers : serveur hors ligne",
+    "localModeTitle": "Protection 100 % locale",
+    "localModeDesc": "Les prompts sont analysés localement dans le navigateur. Passez en mode Hybride dans Réglages pour analyser les fichiers.",
+    "serverOfflineHybridNote": "Serveur hors ligne - la protection locale reste active pour les prompts.",
+    "serverOfflineOnlyNote": "Serveur hors ligne - protection en veille sans bloquer vos échanges.",
+    "capDocuments": "Documents",
+    "capOcr": "OCR",
+    "capContextAi": "IA contextuelle"
   },
   "rules": {
     "searchPlaceholder": "Filtrer les règles...",
@@ -58,7 +67,53 @@
     "actionSanitize": "Anonymiser",
     "actionAlert": "Alerter",
     "empty": "Aucune règle ne correspond.",
-    "reset": "Réinitialiser"
+    "reset": "Réinitialiser",
+    "presets": {
+      "secret-credentials": "Secrets et clés API",
+      "financial-identifiers": "Données bancaires",
+      "government-id": "Pièces d'identité",
+      "account-number": "Numéros de compte",
+      "person-name": "Noms et prénoms",
+      "private-location": "Adresses et lieux",
+      "email-address": "Adresses e-mail",
+      "phone-number": "Numéros de téléphone",
+      "ip-address": "Adresses IP",
+      "private-url": "URL privées",
+      "personal-date": "Dates personnelles"
+    }
+  },
+  "entities": {
+    "SECRET": "Secret / clé API",
+    "CREDIT_CARD": "Carte bancaire",
+    "IBAN_CODE": "IBAN",
+    "FR_NIR": "Numéro NIR",
+    "FR_PASSPORT": "Passeport FR",
+    "FR_ID_CARD": "Carte d'identité FR",
+    "UK_NHS": "Numéro NHS",
+    "US_BANK_NUMBER": "Compte bancaire US",
+    "US_ITIN": "ITIN US",
+    "US_PASSPORT": "Passeport US",
+    "ACCOUNT_NUMBER": "Numéro de compte",
+    "PERSON": "Nom de personne",
+    "LOCATION": "Adresse / lieu",
+    "EMAIL_ADDRESS": "Adresse e-mail",
+    "PHONE_NUMBER": "Téléphone",
+    "IP_ADDRESS": "Adresse IP",
+    "URL": "URL privée",
+    "DATE_TIME": "Date personnelle"
+  },
+  "actions": {
+    "allow": "Autoriser",
+    "block": "Bloquer",
+    "sanitize": "Anonymiser",
+    "alert": "Alerter"
+  },
+  "engines": {
+    "local": "Local",
+    "local_fallback": "Secours local",
+    "presidio": "Serveur",
+    "presidio+onnx": "Serveur + IA",
+    "fail_open": "Non analysé"
   },
   "providers": {
     "prompts": "Prompts",
@@ -77,22 +132,23 @@
     "subSettings": "Réglages",
     "clear": "Effacer",
     "empty": "Aucun événement enregistré.",
-    "privacyNote": "Métadonnées uniquement — aucun prompt ni secret n'est stocké.",
+    "privacyNote": "Métadonnées uniquement - aucun prompt ni secret n'est stocké.",
     "matches": "{count} détection | {count} détections",
     "prompt": "Prompt",
     "file": "Fichier"
   },
   "settings": {
-    "engineMode": "Mode du moteur",
-    "engineHybrid": "Hybride (recommandé)",
-    "engineLocal": "Local uniquement",
-    "engineBackend": "FastAPI uniquement",
-    "backendUrl": "URL du backend FastAPI",
+    "engineMode": "Mode d'analyse",
+    "engineHybrid": "Hybride - Local + Serveur (recommandé)",
+    "engineLocal": "Local uniquement - Navigateur seul",
+    "engineBackend": "Serveur uniquement - Local ou distant",
+    "engineHybridHint": "Protection instantanée dans le navigateur, plus analyse de fichiers et OCR dès que le serveur est joignable.",
+    "engineLocalHint": "Fonctionne entièrement dans le navigateur sans serveur. Protège uniquement les prompts.",
+    "engineBackendHint": "Envoie toutes les analyses vers votre serveur (local ou déployé). Ne bloque jamais vos échanges s'il est hors ligne.",
+    "backendUrl": "URL du serveur d'analyse",
+    "backendUrlPlaceholder": "https://shield.exemple.com ou http://localhost:8000",
+    "backendUrlHint": "Compatible avec une instance locale ou un serveur HTTPS déployé.",
     "testConnection": "Tester",
-    "failMode": "Si le backend est injoignable",
-    "failFallbackLocal": "Basculer en local",
-    "failClosed": "Bloquer (fail-closed)",
-    "failOpen": "Autoriser (fail-open)",
     "theme": "Thème",
     "themeSystem": "Système",
     "themeDark": "Sombre",
@@ -111,10 +167,10 @@
     "titleSanitize": "Données sensibles détectées",
     "titleAlert": "Alerte de confidentialité",
     "titleFileError": "Analyse fichier indisponible",
-    "descBlock": "PromptVeil a bloqué cette requête pour éviter toute fuite d'informations sensibles.",
+    "descBlock": "PromptVeil a bloqué la requête originale. Vous pouvez annuler ou envoyer la version anonymisée ci-dessous.",
     "descSanitize": "Vérifiez les éléments détectés ci-dessous et envoyez la version anonymisée.",
     "descAlert": "Des données sensibles correspondent à une règle d'alerte.",
-    "descFileLocal": "L'analyse de fichiers (PDF, XLSX, images OCR) nécessite le backend FastAPI.",
+    "descFileLocal": "L'analyse de fichiers (PDF, XLSX, images OCR) nécessite un serveur d'analyse connecté.",
     "detectedTitle": "Éléments détectés",
     "sanitizedTitle": "Aperçu anonymisé",
     "copy": "Copier",
@@ -122,7 +178,7 @@
     "sendSanitized": "Envoyer anonymisé",
     "editMessage": "Modifier",
     "sendAnyway": "Envoyer quand même",
-    "close": "Fermer",
+    "close": "Annuler",
     "privacyFooter": "Traité localement par PromptVeil"
   },
   "progress": {

@@ -2,11 +2,11 @@
 
 **Open-source, local-first AI privacy shield for Chrome, Edge, and Firefox.**
 
-PromptVeil protects users from accidentally leaking sensitive data (PII, API keys, credentials, IBANs, government IDs, confidential documents) when chatting with generative AI tools such as **ChatGPT**, **Claude**, and **Mistral Le Chat**.
+PromptVeil protects users from accidentally leaking sensitive data (PII, API keys, credentials, IBANs, government IDs, confidential documents) when chatting with generative AI tools such as **ChatGPT**, **Claude**, **Gemini**, **Grok**, **Perplexity**, **DeepSeek**, and **Mistral Le Chat**.
 
 - **Simple 2-app monorepo**: just `apps/extension` + `apps/backend` (no separate inference microservice, no web dashboard, no auth, no SaaS).
-- **Zero SaaS, zero accounts, zero tracking** — MIT licensed, stateless, privacy-first.
-- **Everything in the extension popup** — manage rules, AI providers, hybrid/local mode, theme, language, and metadata-only activity directly from the popup.
+- **Zero SaaS, zero accounts, zero tracking** - MIT licensed, stateless, privacy-first.
+- **Everything in the extension popup** - manage rules, AI providers, hybrid/local mode, theme, language, and metadata-only activity directly from the popup.
 - **Hybrid engine**:
   - **Local mode (instant, zero server)**: built-in TypeScript DLP engine runs directly in your browser in `< 5 ms`.
   - **Hybrid / FastAPI mode (default `http://localhost:8000`)**: single unified FastAPI container adding Presidio NER, **file analysis & redaction** (PDF, XLSX/CSV, TXT/MD/JSON, PNG/JPEG/WEBP OCR) with SSE streaming, and **optional in-process ONNX INT8 Privacy Filter** (`ENABLE_ONNX=true`) for contextual detection of free-form names, addresses, and dates. Auto-falls back gracefully when unavailable.
@@ -27,6 +27,16 @@ promptveil/
 ```
 
 ## Quick Start
+
+### 0. One-Command Bootstrap (`make`)
+
+Run `make` alone from the repository root to idempotently create `apps/backend/.env`, install backend and extension dependencies, sync provider catalogs and agent skills, and register `pv-*` shell shortcuts (`pv-back`, `pv-up`, `pv-build`, `pv-test`, `pv-check`, ...):
+
+```bash
+make          # same as: make setup
+make help     # list all available commands
+make check    # validate catalogs, agents, lint, security, and tests
+```
 
 ### 1. Browser Extension Only (Local Mode)
 
@@ -75,10 +85,10 @@ make setup-onnx && ENABLE_ONNX=true make dev-backend
 
 ## Documentation
 
-- [Architecture](docs/architecture.md) — unified 2-app hybrid design, nonce messaging, and privacy guarantees
-- [Self-Hosting Guide](docs/self-hosting.md) — extension-only, Docker, Docker + ONNX, and local dev
-- [Adding an AI Provider](docs/add-provider.md) — declarative provider rules and validation
-- [Security Policy](SECURITY.md) — threat model and vulnerability reporting
+- [Architecture](docs/architecture.md) - unified 2-app hybrid design, nonce messaging, and privacy guarantees
+- [Self-Hosting Guide](docs/self-hosting.md) - extension-only, Docker, Docker + ONNX, and local dev
+- [Adding an AI Provider](docs/add-provider.md) - declarative provider rules and validation
+- [Security Policy](SECURITY.md) - threat model and vulnerability reporting
 
 ## Author & Contributors
 
@@ -88,4 +98,4 @@ make setup-onnx && ENABLE_ONNX=true make dev-backend
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT - see [LICENSE](LICENSE).

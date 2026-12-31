@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from io import BytesIO
@@ -14,6 +15,7 @@ from domain.shield.config import get_shield_bundle
 SHEET_NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 XML_NS = "http://www.w3.org/XML/1998/namespace"
 NS = {"x": SHEET_NS}
+_SENSITIVE_NUMERIC_CELL_RE = re.compile(r"^\d{9,19}$")
 
 # Keep SpreadsheetML as the default namespace when serializing XML.
 ET.register_namespace("", SHEET_NS)
@@ -228,6 +230,11 @@ def _extract_cell_text(
 
     if cell_type == "str":
         return cell.findtext("x:v", default="", namespaces=NS) or "", None
+
+    if cell_type in ("", "n"):
+        value_text = (cell.findtext("x:v", default="", namespaces=NS) or "").strip()
+        if _SENSITIVE_NUMERIC_CELL_RE.fullmatch(value_text):
+            return value_text, None
 
     return None, None
 

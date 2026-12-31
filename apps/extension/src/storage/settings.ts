@@ -2,21 +2,27 @@ import type { PromptVeilSettings } from '@/types/storage';
 
 export const SETTINGS_STORAGE_KEY = 'pv_settings';
 
+const BUILD_DEFAULT_BACKEND_URL = (
+  import.meta.env?.VITE_DEFAULT_BACKEND_URL as string | undefined
+)?.trim();
+
 export const DEFAULT_SETTINGS: PromptVeilSettings = {
   engineMode: 'hybrid',
-  backendUrl: 'http://localhost:8000',
-  failMode: 'fallback_local',
+  backendUrl: BUILD_DEFAULT_BACKEND_URL || 'http://localhost:8000',
   globalPausedUntil: null,
   quickActionOverride: 'policy',
   theme: 'dark',
   locale: 'auto',
 };
 
+const LOCAL_HOST_RE = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(?::\d+)?(\/|$)/i;
+
 export function normalizeBackendUrl(raw: string): string {
   const trimmed = raw.trim().replace(/\/+$/, '');
   if (!trimmed) return DEFAULT_SETTINGS.backendUrl;
-  if (!/^https?:\/\//i.test(trimmed)) return `http://${trimmed}`;
-  return trimmed;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  const scheme = LOCAL_HOST_RE.test(trimmed) ? 'http' : 'https';
+  return `${scheme}://${trimmed}`;
 }
 
 export async function getSettings(): Promise<PromptVeilSettings> {

@@ -50,6 +50,20 @@ POSITIVE_CASES = [
         "sanitize",
     ),
     (
+        "phone_fr_intl_leading_zero",
+        "Téléphone : +330605999257",
+        "PHONE_NUMBER",
+        "+330605999257",
+        "sanitize",
+    ),
+    (
+        "phone_fr_intl_paren_zero",
+        "Téléphone : +33 (0)6 05 99 92 57",
+        "PHONE_NUMBER",
+        "+33 (0)6 05 99 92 57",
+        "sanitize",
+    ),
+    (
         "iban_fr",
         "Voici mon IBAN: FR76 3000 6000 0112 3456 7890 189 merci.",
         "IBAN_CODE",
@@ -205,3 +219,77 @@ def test_backend_pdf_redacts_real_presets_without_custom_words(client: TestClien
     assert "alice.martin@acme.fr" not in extracted
     assert "FR76 3000 6000 0112 3456 7890 189" not in extracted
     assert "AKIAIOSFODNN7EXAMPLE" not in extracted
+
+
+def test_backend_detects_payslip_fr_nir_and_comma_addresses(client: TestClient) -> None:
+    policies = _load_all_enabled_policies()
+    prompt = (
+        "11, rue de l'académie\n"
+        "3 Rue Lucie Berger\n"
+        "N° de sécurité sociale : 192129933016862"
+    )
+    response = client.post(
+        "/api/v1/shield/analyze-prompt",
+        json={"prompt": prompt, "policies": policies},
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["action"] == "block"
+    entities = {det["entity"] for det in body["scan_detections"]}
+    assert "FR_NIR" in entities
+    assert "LOCATION" in entities
+    locations = [
+        prompt[det["start"] : det["end"]]
+        for det in body["scan_detections"]
+        if det["entity"] == "LOCATION"
+    ]
+    assert any("11, rue" in loc.lower() for loc in locations)
+    assert any("3 rue lucie berger" in loc.lower() for loc in locations)
+
+
+def test_backend_intl_fr_phone_not_misclassified_as_fr_id_card(client: TestClient) -> None:
+    policies = _load_all_enabled_policies()
+    response = client.post(
+        "/api/v1/shield/analyze-prompt",
+        json={"prompt": "Téléphone : +330605999257", "policies": policies},
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    entities = {det["entity"] for det in body["scan_detections"]}
+    assert "PHONE_NUMBER" in entities, body["scan_detections"]
+    assert "FR_ID_CARD" not in entities, body["scan_detections"]
+    assert body["action"] == "sanitize"
+    assert body["sanitized_prompt"] == "Téléphone : <PHONE_NUMBER>"
+
+
+def test_ocr_word_boxes_preserve_line_breaks_and_offsets() -> None:
+    from domain.shield.sources.image_ocr_source import build_word_boxes_from_ocr_result
+
+    ocr_result = {
+        "text": ["11,", "rue", "Alpha", "192129933016862"],
+        "left": [10, 40, 80, 10],
+        "top": [10, 10, 10, 40],
+        "width": [25, 30, 50, 140],
+        "height": [12, 12, 12, 12],
+        "conf": [90, 92, 91, 95],
+        "block_num": [1, 1, 1, 2],
+        "par_num": [1, 1, 1, 1],
+        "line_num": [1, 1, 1, 1],
+    }
+    ocr_text, boxes = build_word_boxes_from_ocr_result(ocr_result)
+    assert ocr_text == "11, rue Alpha\n192129933016862"
+    for box in boxes:
+        assert ocr_text[box.start : box.end] == box.text
+
+
+def test_default_tesseract_languages_prefer_fra_and_eng(monkeypatch: pytest.MonkeyPatch) -> None:
+    from domain.shield.sources import image_file_source
+
+    monkeypatch.setattr(
+        image_file_source,
+        "_available_tesseract_languages",
+        lambda: frozenset({"eng", "fra", "osd"}),
+    )
+    assert image_file_source._resolve_tesseract_languages(None) == ["fra", "eng"]
+    assert image_file_source._resolve_tesseract_languages([]) == ["fra", "eng"]
+    assert image_file_source._resolve_tesseract_languages(["en"]) == ["eng"]

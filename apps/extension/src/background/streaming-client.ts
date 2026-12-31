@@ -6,6 +6,7 @@ import type {
 } from '@/types/shield';
 import type { BackendPolicyRule } from '@/types/policy';
 import type { SSECallbacks, SSEDoneEvent, SSEErrorEvent, SSEProgressEvent } from '@/types/sse';
+import { base64ToUint8Array } from '@/utils/base64';
 import { SSELineParser, parseSSEJson } from './sse-parser';
 
 const CONNECT_TIMEOUT_MS = 12_000;
@@ -31,12 +32,17 @@ export async function checkBackendHealth(backendUrl: string): Promise<BackendHea
       version?: string;
       engine?: BackendHealthStatus['engine'];
     };
+    const isPromptVeilHealth =
+      body.status === 'ok' &&
+      Boolean(body.engine) &&
+      typeof body.engine?.presidio === 'boolean';
     return {
-      reachable: body.status === 'ok',
+      reachable: isPromptVeilHealth,
       status: body.status,
       version: body.version,
       engine: body.engine,
       latencyMs,
+      ...(!isPromptVeilHealth && { error: 'Not a PromptVeil server' }),
     };
   } catch (err) {
     return {
@@ -173,9 +179,12 @@ export async function analyzeFilesStream(
       provider: payload.providerId ?? payload.providerName ?? 'unknown',
     }),
   );
+  const rawBytes = payload.fileBase64
+    ? base64ToUint8Array(payload.fileBase64)
+    : new Uint8Array(payload.fileBytes ?? []);
   formData.append(
     'files',
-    new Blob([new Uint8Array(payload.fileBytes)], {
+    new Blob([new Uint8Array(rawBytes)], {
       type: payload.fileType || 'application/octet-stream',
     }),
     payload.fileName || 'upload.bin',

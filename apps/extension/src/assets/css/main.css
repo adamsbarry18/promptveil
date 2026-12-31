@@ -52,7 +52,7 @@
 }
 
 /* ==========================================================================
-   PROMPTVEIL DESIGN SYSTEM — Cobalt / Cyan / Slate (Dark-First + Light Mode)
+   PROMPTVEIL DESIGN SYSTEM - Cobalt / Cyan / Slate (Dark-First + Light Mode)
    ========================================================================== */
 
 :root,
@@ -93,7 +93,8 @@
   --pv-text-inverted: #090e1a;
 
   /* Fonts */
-  --pv-font-sans: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --pv-font-sans:
+    'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --pv-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 

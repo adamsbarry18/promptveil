@@ -10,8 +10,9 @@ Single-process, stateless, authentication-free AI privacy shield API supporting:
 ## Quick Start
 
 ```bash
+cp .env.example .env   # optional runtime overrides
 uv sync --group dev
-uv run uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
+uv run uvicorn api.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
 To enable contextual ONNX detection locally:

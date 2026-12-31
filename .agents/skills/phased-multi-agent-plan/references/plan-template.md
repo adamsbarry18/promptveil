@@ -1,9 +1,9 @@
 # Plan Template (Phased Multi-Agent)
 
-Copy this structure into **`.cursor/phased-plans/<feature>.md`**. Agents populate Handoff, Review findings, and Progress during execution — leave stubs only when authoring.
+Copy this structure into **`.cursor/phased-plans/<feature>.md`**. Agents populate Handoff, Review findings, and Progress during execution - leave stubs only when authoring.
 
 ```markdown
-# <Feature> — Multi-Agent Plan
+# <Feature> - Multi-Agent Plan
 
 Execution plan for <goal>. One agent = one phase = one PR.
 
@@ -75,7 +75,7 @@ flowchart LR
 
 ---
 
-## Phase P0 — <title>
+## Phase P0 - <title>
 
 **Goal.** …
 
@@ -110,5 +110,5 @@ Follow-ups P1: …
 
 | Phase | Status | PR | Notes |
 | --- | --- | --- | --- |
-| P0 … | Pending | — | |
+| P0 … | Pending | - | |
 ```

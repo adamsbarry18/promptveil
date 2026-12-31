@@ -47,7 +47,7 @@ def migrate_document(
 ) -> dict[str, Any]:
     """Normalize ``raw`` to ``target_version`` (default: CURRENT for type).
 
-    Version bumps without a registered migrator are rejected — identity-only
+    Version bumps without a registered migrator are rejected - identity-only
     schema bumps are not allowed.
     """
     if document_type not in CURRENT_SCHEMA_VERSION:

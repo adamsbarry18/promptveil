@@ -1,7 +1,7 @@
 {
   "brand": {
     "name": "PromptVeil",
-    "tagline": "Local-first AI privacy shield"
+    "tagline": "AI privacy shield"
   },
   "tabs": {
     "shield": "Shield",
@@ -11,19 +11,20 @@
   },
   "status": {
     "hybrid": "Hybrid",
-    "local": "Local only",
-    "backend": "FastAPI",
+    "local": "Local",
+    "backend": "Server",
     "offline": "Offline",
     "paused": "Paused",
     "connected": "Connected",
     "unreachable": "Unreachable",
     "protected": "Protected",
+    "notProtected": "Not protected",
     "disabled": "Disabled",
-    "notAiSite": "Standard website"
+    "notAiSite": "Unconfigured site"
   },
   "shield": {
     "currentSite": "Current tab",
-    "notAiDescription": "Visit ChatGPT, Claude, or Mistral Le Chat to see live protection.",
+    "notAiDescription": "Open ChatGPT, Claude, Gemini, Grok, Perplexity, DeepSeek, or Mistral Le Chat, or add this site in the Providers tab.",
     "quickMode": "Quick mode",
     "modePolicy": "By policy",
     "modeSanitize": "Sanitize all",
@@ -35,11 +36,19 @@
     "sanitized": "Sanitized",
     "blocked": "Blocked",
     "alerted": "Alerted",
-    "engineStatus": "Backend engine",
-    "checkNow": "Check",
+    "engineStatus": "Analysis server",
+    "checkNow": "Test",
     "promptsActive": "Prompts protected",
     "filesActive": "Files protected",
-    "filesBackendNote": "Start FastAPI backend for PDF/XLSX/OCR scanning."
+    "filesServerRequired": "Files: server needed",
+    "filesServerOffline": "Files: server offline",
+    "localModeTitle": "Browser-only protection",
+    "localModeDesc": "Prompts are scanned directly in your browser. Switch to Hybrid in Settings to scan files.",
+    "serverOfflineHybridNote": "Server offline - local protection remains active for prompts.",
+    "serverOfflineOnlyNote": "Server offline - protection paused without blocking your chats.",
+    "capDocuments": "Documents",
+    "capOcr": "OCR",
+    "capContextAi": "Context AI"
   },
   "rules": {
     "searchPlaceholder": "Filter rules...",
@@ -58,7 +67,53 @@
     "actionSanitize": "Sanitize",
     "actionAlert": "Alert",
     "empty": "No rules match your filter.",
-    "reset": "Reset defaults"
+    "reset": "Reset defaults",
+    "presets": {
+      "secret-credentials": "Secrets & API Keys",
+      "financial-identifiers": "Financial Identifiers",
+      "government-id": "Government IDs",
+      "account-number": "Account Numbers",
+      "person-name": "Person Names",
+      "private-location": "Locations & Addresses",
+      "email-address": "Email Addresses",
+      "phone-number": "Phone Numbers",
+      "ip-address": "IP Addresses",
+      "private-url": "Private URLs",
+      "personal-date": "Personal Dates"
+    }
+  },
+  "entities": {
+    "SECRET": "Secret / API key",
+    "CREDIT_CARD": "Credit card",
+    "IBAN_CODE": "IBAN",
+    "FR_NIR": "French NIR",
+    "FR_PASSPORT": "French passport",
+    "FR_ID_CARD": "French ID card",
+    "UK_NHS": "UK NHS",
+    "US_BANK_NUMBER": "US bank account",
+    "US_ITIN": "US ITIN",
+    "US_PASSPORT": "US passport",
+    "ACCOUNT_NUMBER": "Account number",
+    "PERSON": "Person name",
+    "LOCATION": "Address / location",
+    "EMAIL_ADDRESS": "Email address",
+    "PHONE_NUMBER": "Phone number",
+    "IP_ADDRESS": "IP address",
+    "URL": "Private URL",
+    "DATE_TIME": "Personal date"
+  },
+  "actions": {
+    "allow": "Allow",
+    "block": "Block",
+    "sanitize": "Sanitize",
+    "alert": "Alert"
+  },
+  "engines": {
+    "local": "Local",
+    "local_fallback": "Local fallback",
+    "presidio": "Server",
+    "presidio+onnx": "Server + AI",
+    "fail_open": "Bypassed"
   },
   "providers": {
     "prompts": "Prompts",
@@ -77,22 +132,23 @@
     "subSettings": "Settings",
     "clear": "Clear",
     "empty": "No events recorded yet.",
-    "privacyNote": "Metadata only — prompts and secret values are never stored.",
+    "privacyNote": "Metadata only - prompts and secret values are never stored.",
     "matches": "{count} match | {count} matches",
     "prompt": "Prompt",
     "file": "File"
   },
   "settings": {
-    "engineMode": "Engine mode",
-    "engineHybrid": "Hybrid (recommended)",
-    "engineLocal": "Local only",
-    "engineBackend": "FastAPI only",
-    "backendUrl": "FastAPI backend URL",
+    "engineMode": "Analysis mode",
+    "engineHybrid": "Hybrid - Local + Server (recommended)",
+    "engineLocal": "Local only - Browser only",
+    "engineBackend": "Server only - Local or remote",
+    "engineHybridHint": "Instant in-browser protection, plus file & OCR scanning when the server is reachable.",
+    "engineLocalHint": "Runs entirely inside your browser without any server. Protects prompts only.",
+    "engineBackendHint": "Routes all prompt and file scans to your analysis server. Never blocks chats if unreachable.",
+    "backendUrl": "Analysis server URL",
+    "backendUrlPlaceholder": "https://shield.example.com or http://localhost:8000",
+    "backendUrlHint": "Works with a local instance or a deployed HTTPS server.",
     "testConnection": "Test",
-    "failMode": "When backend is unreachable",
-    "failFallbackLocal": "Fallback to local",
-    "failClosed": "Block (fail-closed)",
-    "failOpen": "Allow (fail-open)",
     "theme": "Theme",
     "themeSystem": "System",
     "themeDark": "Dark",
@@ -111,10 +167,10 @@
     "titleSanitize": "Sensitive data detected",
     "titleAlert": "Privacy alert",
     "titleFileError": "File scan unavailable",
-    "descBlock": "PromptVeil stopped this request to prevent leaking sensitive information.",
+    "descBlock": "PromptVeil blocked the original request. You can cancel or send the anonymized version below.",
     "descSanitize": "Review the detected items below and send the anonymized version instead.",
     "descAlert": "Sensitive data matched an alert rule. You can edit your message or proceed.",
-    "descFileLocal": "File scanning (PDF, XLSX, images OCR) requires the local FastAPI backend.",
+    "descFileLocal": "File scanning (PDF, XLSX, images OCR) requires a connected analysis server.",
     "detectedTitle": "Detected items",
     "sanitizedTitle": "Anonymized preview",
     "copy": "Copy",
@@ -122,7 +178,7 @@
     "sendSanitized": "Send anonymized",
     "editMessage": "Edit message",
     "sendAnyway": "Send anyway",
-    "close": "Close",
+    "close": "Cancel",
     "privacyFooter": "Processed privately by PromptVeil"
   },
   "progress": {

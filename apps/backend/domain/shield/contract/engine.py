@@ -38,7 +38,7 @@ class NlpConfig(BaseModel):
 
 
 class ShieldEngineConfig(BaseModel):
-    """Contract-layer engine document — never ops-overridable."""
+    """Contract-layer engine document - never ops-overridable."""
 
     model_config = _FROZEN
 

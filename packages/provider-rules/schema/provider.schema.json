@@ -33,6 +33,8 @@
             "name": { "type": "string", "minLength": 1 },
             "urlPattern": { "type": "string", "minLength": 1 },
             "promptPath": { "type": "string", "minLength": 1 },
+            "bodyFormat": { "type": "string", "enum": ["json", "form_json"] },
+            "formField": { "type": "string", "minLength": 1 },
             "optional": { "type": "boolean" },
             "fileUploadSelectors": {
               "type": "array",

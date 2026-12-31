@@ -54,13 +54,13 @@
                 </span>
               </div>
               <p class="mt-0.5 text-[10px] text-[var(--pv-text-muted)] font-mono">
-                {{ formatTime(item.timestamp) }} · {{ item.engineUsed }}
+                {{ formatTime(item.timestamp) }} · {{ engineLabel(item.engineUsed) }}
                 <span v-if="item.matchCount > 0">
-                  · {{ item.matchCount }}× {{ item.categories.slice(0, 2).join(', ') }}
+                  · {{ item.matchCount }}× {{ item.categories.slice(0, 2).map(entityLabel).join(', ') }}
                 </span>
               </p>
             </div>
-            <PvBadge :tone="item.action">{{ item.action }}</PvBadge>
+            <PvBadge :tone="item.action">{{ actionLabel(item.action) }}</PvBadge>
           </div>
         </PvCard>
       </div>
@@ -82,9 +82,12 @@
             <option value="local">{{ t('settings.engineLocal') }}</option>
             <option value="backend">{{ t('settings.engineBackend') }}</option>
           </select>
+          <p class="mt-1.5 text-[10px] leading-relaxed text-[var(--pv-text-muted)]">
+            {{ engineModeHint }}
+          </p>
         </div>
 
-        <div>
+        <div v-if="settings.engineMode !== 'local'">
           <label class="mb-1 block text-[11px] font-semibold text-[var(--pv-text-strong)]">
             {{ t('settings.backendUrl') }}
           </label>
@@ -92,7 +95,7 @@
             <input
               v-model="urlDraft"
               type="url"
-              placeholder="http://localhost:8000"
+              :placeholder="t('settings.backendUrlPlaceholder')"
               class="flex-1 rounded-lg border border-[var(--pv-border)] bg-[var(--pv-bg)] px-2.5 py-1.5 font-mono text-xs text-[var(--pv-text-strong)] focus:border-[var(--pv-primary)] focus:outline-none"
               @blur="commitUrl"
               @keyup.enter="commitUrl"
@@ -101,6 +104,9 @@
               {{ t('settings.testConnection') }}
             </PvButton>
           </div>
+          <p class="mt-1 text-[10px] text-[var(--pv-text-dim)]">
+            {{ t('settings.backendUrlHint') }}
+          </p>
           <p
             v-if="health"
             class="mt-1 text-[10px] font-mono"
@@ -108,25 +114,10 @@
           >
             {{
               health.reachable
-                ? `${t('status.connected')} (${health.latencyMs ?? 0}ms)`
+                ? `${t('status.connected')} (${health.latencyMs ?? 0} ms)`
                 : `${t('status.unreachable')}${health.error ? `: ${health.error}` : ''}`
             }}
           </p>
-        </div>
-
-        <div>
-          <label class="mb-1 block text-[11px] font-semibold text-[var(--pv-text-strong)]">
-            {{ t('settings.failMode') }}
-          </label>
-          <select
-            :value="settings.failMode"
-            class="w-full rounded-lg border border-[var(--pv-border)] bg-[var(--pv-bg)] px-2.5 py-1.5 text-xs text-[var(--pv-text-strong)] focus:border-[var(--pv-primary)] focus:outline-none"
-            @change="(e) => updateSetting({ failMode: (e.target as HTMLSelectElement).value as FailMode })"
-          >
-            <option value="fallback_local">{{ t('settings.failFallbackLocal') }}</option>
-            <option value="fail_closed">{{ t('settings.failClosed') }}</option>
-            <option value="fail_open">{{ t('settings.failOpen') }}</option>
-          </select>
         </div>
       </PvCard>
 
@@ -183,13 +174,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
-import { t } from '@/locales';
+import { computed, ref, watch } from 'vue';
+import { actionLabel, engineLabel, entityLabel, t } from '@/locales';
 import type { BackendHealthStatus } from '@/types/shield';
 import type {
   ActivityEntry,
   EngineMode,
-  FailMode,
   LocalePreference,
   PromptVeilSettings,
   ThemePreference,
@@ -216,6 +206,12 @@ const emit = defineEmits<{
 const subTab = ref<'activity' | 'settings'>('activity');
 const urlDraft = ref(props.settings.backendUrl);
 const fileInput = ref<HTMLInputElement | null>(null);
+
+const engineModeHint = computed(() => {
+  if (props.settings.engineMode === 'local') return t('settings.engineLocalHint');
+  if (props.settings.engineMode === 'backend') return t('settings.engineBackendHint');
+  return t('settings.engineHybridHint');
+});
 
 watch(
   () => props.settings.backendUrl,

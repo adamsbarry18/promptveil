@@ -60,14 +60,20 @@
             @click="expandedId = expandedId === rule.id ? null : rule.id"
           >
             <div class="flex items-center gap-1.5">
-              <span class="truncate text-xs font-semibold text-[var(--pv-text-strong)]">{{ rule.name }}</span>
+              <span class="truncate text-xs font-semibold text-[var(--pv-text-strong)]">
+                {{ presetName(rule.id, rule.name) }}
+              </span>
               <ChevronDownIcon
                 class="h-3.5 w-3.5 shrink-0 text-[var(--pv-text-dim)] transition-transform"
                 :class="expandedId === rule.id ? 'rotate-180' : ''"
               />
             </div>
             <p class="truncate text-[10px] text-[var(--pv-text-muted)]">
-              {{ rule.entities.length > 0 ? rule.entities.join(', ') : rule.description || t('rules.bannedWords') }}
+              {{
+                rule.entities.length > 0
+                  ? rule.entities.map(entityLabel).join(', ')
+                  : rule.description || t('rules.bannedWords')
+              }}
             </p>
           </button>
 
@@ -160,7 +166,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { ChevronDownIcon, PlusIcon, Trash2Icon } from 'lucide-vue-next';
-import { t } from '@/locales';
+import { actionLabel, entityLabel, presetName, t } from '@/locales';
 import type { PolicyAction, PolicyRule } from '@/types/policy';
 import PvBadge from '@/components/ui/PvBadge.vue';
 import PvButton from '@/components/ui/PvButton.vue';
@@ -192,18 +198,15 @@ const filteredPolicies = computed(() => {
   return props.policies.filter(
     (p) =>
       p.name.toLowerCase().includes(q) ||
+      presetName(p.id, p.name).toLowerCase().includes(q) ||
       p.description.toLowerCase().includes(q) ||
-      p.entities.some((e) => e.toLowerCase().includes(q)),
+      p.entities.some(
+        (e) => e.toLowerCase().includes(q) || entityLabel(e).toLowerCase().includes(q),
+      ),
   );
 });
 
 const ACTION_ORDER: PolicyAction[] = ['block', 'sanitize', 'alert'];
-
-function actionLabel(action: PolicyAction): string {
-  if (action === 'block') return t('rules.actionBlock');
-  if (action === 'sanitize') return t('rules.actionSanitize');
-  return t('rules.actionAlert');
-}
 
 function patchRule(id: string, updater: (rule: PolicyRule) => PolicyRule): void {
   emit(

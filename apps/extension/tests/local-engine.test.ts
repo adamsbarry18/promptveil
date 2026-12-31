@@ -24,27 +24,113 @@ describe('local-engine validators', () => {
   });
 });
 
-describe('analyzePromptLocally — FR/EN detection matrix', () => {
+describe('analyzePromptLocally - FR/EN detection matrix', () => {
   const positives: Array<[string, string, string, string, 'block' | 'sanitize' | 'alert']> = [
-    ['email', 'Contactez moi sur jean.dupont@entreprise.fr pour le devis.', 'EMAIL_ADDRESS', 'jean.dupont@entreprise.fr', 'sanitize'],
+    [
+      'email',
+      'Contactez moi sur jean.dupont@entreprise.fr pour le devis.',
+      'EMAIL_ADDRESS',
+      'jean.dupont@entreprise.fr',
+      'sanitize',
+    ],
     ['phone_fr', 'Appelle-moi au 06 12 34 56 78 demain.', 'PHONE_NUMBER', '06 12 34 56 78', 'sanitize'],
-    ['phone_intl', 'Call our desk at +33 1 42 86 82 00 anytime.', 'PHONE_NUMBER', '+33 1 42 86 82 00', 'sanitize'],
-    ['iban_fr', 'Voici mon IBAN: FR76 3000 6000 0112 3456 7890 189 merci.', 'IBAN_CODE', 'FR76 3000 6000 0112 3456 7890 189', 'block'],
-    ['credit_card', 'Ma carte Visa est 4532 0151 1283 0366 expire 12/28.', 'CREDIT_CARD', '4532 0151 1283 0366', 'block'],
+    [
+      'phone_intl',
+      'Call our desk at +33 1 42 86 82 00 anytime.',
+      'PHONE_NUMBER',
+      '+33 1 42 86 82 00',
+      'sanitize',
+    ],
+    [
+      'phone_fr_intl_leading_zero',
+      'Téléphone : +330605999257',
+      'PHONE_NUMBER',
+      '+330605999257',
+      'sanitize',
+    ],
+    [
+      'phone_fr_intl_paren_zero',
+      'Téléphone : +33 (0)6 05 99 92 57',
+      'PHONE_NUMBER',
+      '+33 (0)6 05 99 92 57',
+      'sanitize',
+    ],
+    [
+      'iban_fr',
+      'Voici mon IBAN: FR76 3000 6000 0112 3456 7890 189 merci.',
+      'IBAN_CODE',
+      'FR76 3000 6000 0112 3456 7890 189',
+      'block',
+    ],
+    [
+      'credit_card',
+      'Ma carte Visa est 4532 0151 1283 0366 expire 12/28.',
+      'CREDIT_CARD',
+      '4532 0151 1283 0366',
+      'block',
+    ],
     ['fr_nir', 'Numéro de sécu: 1 85 01 75 123 456 09', 'FR_NIR', '1 85 01 75 123 456 09', 'block'],
     ['fr_passport', 'Mon passeport français est 12AB34567.', 'FR_PASSPORT', '12AB34567', 'block'],
     ['aws_key', 'AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE', 'SECRET', 'AKIAIOSFODNN7EXAMPLE', 'block'],
-    ['openai_key', 'Ma clé OpenAI est sk-proj-abc1234567890XYZabcdef123456', 'SECRET', 'sk-proj-abc1234567890XYZabcdef123456', 'block'],
-    ['github_token', 'Token GitHub: ghp_1234567890abcdefghijklmnopqrstuvwxyz', 'SECRET', 'ghp_1234567890abcdefghijklmnopqrstuvwxyz', 'block'],
-    ['gitlab_token', 'GitLab: glpat-1234567890abcdef123456', 'SECRET', 'glpat-1234567890abcdef123456', 'block'],
-    ['slack_token', 'Slack bot: xoxb-1234567890-abcdef-secret', 'SECRET', 'xoxb-1234567890-abcdef-secret', 'block'],
-    ['password_kv', 'Mon mot de passe: password="Sup3rS3cret!2026"', 'SECRET', 'Sup3rS3cret!2026', 'block'],
+    [
+      'openai_key',
+      'Ma clé OpenAI est sk-proj-abc1234567890XYZabcdef123456',
+      'SECRET',
+      'sk-proj-abc1234567890XYZabcdef123456',
+      'block',
+    ],
+    [
+      'github_token',
+      'Token GitHub: ghp_1234567890abcdefghijklmnopqrstuvwxyz',
+      'SECRET',
+      'ghp_1234567890abcdefghijklmnopqrstuvwxyz',
+      'block',
+    ],
+    [
+      'gitlab_token',
+      'GitLab: glpat-1234567890abcdef123456',
+      'SECRET',
+      'glpat-1234567890abcdef123456',
+      'block',
+    ],
+    [
+      'slack_token',
+      'Slack bot: xoxb-1234567890-abcdef-secret',
+      'SECRET',
+      'xoxb-1234567890-abcdef-secret',
+      'block',
+    ],
+    [
+      'password_kv',
+      'Mon mot de passe: password="Sup3rS3cret!2026"',
+      'SECRET',
+      'Sup3rS3cret!2026',
+      'block',
+    ],
     ['ip_v4', 'Le serveur interne tourne sur 192.168.1.42.', 'IP_ADDRESS', '192.168.1.42', 'sanitize'],
-    ['private_url', 'Admin panel: https://admin:s3cr3t@intranet.local/panel', 'URL', 'intranet.local', 'alert'],
+    [
+      'private_url',
+      'Admin panel: https://admin:s3cr3t@intranet.local/panel',
+      'URL',
+      'intranet.local',
+      'alert',
+    ],
     ['account_num', 'Compte client: ACC-987654321', 'ACCOUNT_NUMBER', 'ACC-987654321', 'sanitize'],
     ['dob_fr', 'Date de naissance: 14/07/1990', 'DATE_TIME', '14/07/1990', 'alert'],
-    ['person_fr', "Je m'appelle Jean Dupont et je travaille à Lyon.", 'PERSON', 'Jean Dupont', 'sanitize'],
-    ['location_fr', "J'habite au 14 Rue de la Paix, Paris.", 'LOCATION', '14 Rue de la Paix', 'sanitize'],
+    [
+      'person_fr',
+      "Je m'appelle Jean Dupont et je travaille à Lyon.",
+      'PERSON',
+      'Jean Dupont',
+      'sanitize',
+    ],
+    [
+      'location_fr',
+      "J'habite au 14 Rue de la Paix, Paris.",
+      'LOCATION',
+      '14 Rue de la Paix',
+      'sanitize',
+    ],
   ];
 
   for (const [id, prompt, entity, secret, action] of positives) {
@@ -98,5 +184,11 @@ describe('analyzePromptLocally — FR/EN detection matrix', () => {
     const res = analyzePromptLocally('Check ProjectOrion for ticket TCK-9042.', custom);
     expect(res.action).toBe('sanitize');
     expect(res.sanitized_prompt).toBe('Check <SUBSTRING_1> for ticket <REGEX_1>.');
+  });
+
+  it('detects French street addresses with comma after street number', () => {
+    const res = analyzePromptLocally("Adresse : 11, rue de l'académie\n67000 STRASBOURG", rules);
+    expect(res.scan_detections.some((d) => d.entity === 'LOCATION')).toBe(true);
+    expect(res.sanitized_prompt).not.toContain("11, rue de l'académie");
   });
 });
