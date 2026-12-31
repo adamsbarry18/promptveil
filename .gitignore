@@ -38,8 +38,8 @@ apps/extension/public/request-interceptor.js
 apps/extension/public/request-interceptor.js.map
 
 # Docker / Local data
-data/
-models/
+/data/
+/models/
 *.log
 
 # Agent local scratch

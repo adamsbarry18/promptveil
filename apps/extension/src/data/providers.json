@@ -1,0 +1,101 @@
+[
+  {
+    "id": "chatgpt",
+    "name": "ChatGPT",
+    "vendor": "OpenAI",
+    "category": "chat_assistant",
+    "description": "OpenAI's conversational AI assistant.",
+    "website": "https://chatgpt.com",
+    "domains": ["chat.openai.com", "chatgpt.com"],
+    "enabled": true,
+    "promptProtection": true,
+    "fileProtection": true,
+    "requestConfigs": [
+      {
+        "name": "authenticated",
+        "urlPattern": "/backend-api/f/conversation",
+        "promptPath": "messages[-1].content.parts",
+        "fileUploadSelectors": [
+          "#upload-files",
+          "input[type=\"file\"][id=\"upload-files\"]",
+          "input[type=\"file\"][tabindex=\"-1\"]:not([accept])"
+        ]
+      },
+      {
+        "name": "anonymous",
+        "urlPattern": "/backend-anon/f/conversation",
+        "promptPath": "messages[-1].content.parts",
+        "fileUploadSelectors": [
+          "#upload-files",
+          "input[type=\"file\"][id=\"upload-files\"]",
+          "input[type=\"file\"][tabindex=\"-1\"]:not([accept])"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "claude",
+    "name": "Claude",
+    "vendor": "Anthropic",
+    "category": "chat_assistant",
+    "description": "Anthropic's conversational AI assistant.",
+    "website": "https://claude.ai",
+    "domains": ["claude.ai"],
+    "enabled": true,
+    "promptProtection": true,
+    "fileProtection": true,
+    "requestConfigs": [
+      {
+        "name": "default",
+        "urlPattern": "/api/organizations/*/chat_conversations/*/completion2",
+        "promptPath": "prompt",
+        "fileUploadSelectors": [
+          "#chat-input-file-upload-onpage",
+          "input[data-testid=\"file-upload\"]"
+        ]
+      },
+      {
+        "name": "legacy",
+        "urlPattern": "/api/organizations/*/chat_conversations/*/completion",
+        "promptPath": "prompt",
+        "optional": true,
+        "fileUploadSelectors": [
+          "#chat-input-file-upload-onpage",
+          "input[data-testid=\"file-upload\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lechat",
+    "name": "Le Chat",
+    "vendor": "Mistral AI",
+    "category": "chat_assistant",
+    "description": "Mistral AI's conversational assistant.",
+    "website": "https://chat.mistral.ai",
+    "domains": ["chat.mistral.ai"],
+    "enabled": true,
+    "promptProtection": true,
+    "fileProtection": true,
+    "requestConfigs": [
+      {
+        "name": "newChat",
+        "urlPattern": "/api/trpc/message.newChat",
+        "promptPath": "0.json.content[0].text",
+        "optional": false,
+        "fileUploadSelectors": [
+          "input[name=\"file-upload\"][type=\"file\"]"
+        ]
+      },
+      {
+        "name": "chat",
+        "urlPattern": "/api/chat",
+        "promptPath": "messageInput[0].text",
+        "optional": true,
+        "fileUploadSelectors": [
+          "input[name=\"file-upload\"][type=\"file\"]"
+        ]
+      }
+    ]
+  }
+]
