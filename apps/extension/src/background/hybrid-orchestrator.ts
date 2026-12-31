@@ -93,8 +93,7 @@ export async function handleAnalyzePrompt(
     return finalizeAndRecord(localResult, 'prompt', providerName, payload.requestHost);
   }
 
-  const shouldTryBackend = !breaker.isOpen();
-  if (shouldTryBackend) {
+  if (!breaker.isOpen()) {
     try {
       const backendResult = await analyzePromptStream(
         settings.backendUrl,
@@ -115,25 +114,10 @@ export async function handleAnalyzePrompt(
     }
   }
 
-  // Fallback handling when backend is unavailable
-  if (settings.engineMode === 'hybrid' || settings.failMode === 'fallback_local') {
+  // Graceful non-blocking degradation when the analysis server is unavailable
+  if (settings.engineMode === 'hybrid') {
     const fallbackResult = analyzePromptLocally(payload.prompt, policies, 'local_fallback');
     return finalizeAndRecord(fallbackResult, 'prompt', providerName, payload.requestHost);
-  }
-
-  if (settings.failMode === 'fail_closed') {
-    const blocked: ShieldAnalysisResponse = {
-      action: 'block',
-      violated_policies: [],
-      scan_detections: [],
-      matches: [],
-      overall_risk_score: 1,
-      engine_mode: 'fail_closed',
-      analysis_failed: true,
-      error_code: 'backend_unreachable',
-      error_message: 'FastAPI backend unreachable (fail-closed policy active).',
-    };
-    return finalizeAndRecord(blocked, 'prompt', providerName, payload.requestHost);
   }
 
   const allowed: ShieldAnalysisResponse = {
@@ -145,7 +129,7 @@ export async function handleAnalyzePrompt(
     sanitized_prompt: payload.prompt,
     engine_mode: 'fail_open',
     analysis_failed: true,
-    error_code: 'backend_unreachable',
+    error_code: 'server_unreachable',
   };
   return finalizeAndRecord(allowed, 'prompt', providerName, payload.requestHost);
 }
@@ -173,23 +157,36 @@ export async function handleAnalyzeFile(
 
   if (settings.engineMode === 'local') {
     const localFileNotice: ShieldAnalysisResponse = {
-      action: settings.failMode === 'fail_closed' ? 'block' : 'alert',
+      action: 'allow',
       violated_policies: [],
       scan_detections: [],
       matches: [],
       overall_risk_score: 0,
       engine_mode: 'local',
       analysis_failed: true,
-      error_code: 'backend_required_for_files',
-      error_message: 'File scanning requires the FastAPI backend.',
+      error_code: 'server_required_for_files',
     };
     return finalizeAndRecord(localFileNotice, 'file', providerName, payload.requestHost);
+  }
+
+  if (breaker.isOpen()) {
+    const skippedResult: ShieldAnalysisResponse = {
+      action: 'allow',
+      violated_policies: [],
+      scan_detections: [],
+      matches: [],
+      overall_risk_score: 0,
+      engine_mode: 'fail_open',
+      analysis_failed: true,
+      error_code: 'server_unreachable',
+    };
+    return finalizeAndRecord(skippedResult, 'file', providerName, payload.requestHost);
   }
 
   try {
     emitTabProgress(tabId, payload.sessionId, {
       progress: 5,
-      label: 'Uploading file for local scan...',
+      label: 'Analyzing file...',
     });
     const backendResult = await analyzeFilesStream(
       settings.backendUrl,
@@ -207,18 +204,17 @@ export async function handleAnalyzeFile(
     return finalizeAndRecord(backendResult, 'file', providerName, payload.requestHost);
   } catch (err) {
     breaker.recordFailure();
-    const fallbackAction = settings.failMode === 'fail_open' ? 'allow' : 'block';
-    const failedResult: ShieldAnalysisResponse = {
-      action: fallbackAction,
+    const skippedResult: ShieldAnalysisResponse = {
+      action: 'allow',
       violated_policies: [],
       scan_detections: [],
       matches: [],
-      overall_risk_score: fallbackAction === 'block' ? 1 : 0,
-      engine_mode: settings.failMode === 'fail_open' ? 'fail_open' : 'fail_closed',
+      overall_risk_score: 0,
+      engine_mode: 'fail_open',
       analysis_failed: true,
-      error_code: 'backend_unreachable',
+      error_code: 'server_unreachable',
       error_message: err instanceof Error ? err.message : String(err),
     };
-    return finalizeAndRecord(failedResult, 'file', providerName, payload.requestHost);
+    return finalizeAndRecord(skippedResult, 'file', providerName, payload.requestHost);
   }
 }

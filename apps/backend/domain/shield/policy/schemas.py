@@ -13,7 +13,7 @@ class EntityPolicy(BaseModel):
     """Per-entity intention override (also embedded in ``policy_snapshot``).
 
     Adding a required field requires bumping
-    ``CURRENT_SCHEMA_VERSION["shield_calibration"]`` — boot fails closed
+    ``CURRENT_SCHEMA_VERSION["shield_calibration"]`` - boot fails closed
     if an old seed cannot load.
     """
 

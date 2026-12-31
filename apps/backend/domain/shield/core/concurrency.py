@@ -4,7 +4,7 @@ Process-wide concurrency guards for shield analysis.
 Pools (analysis / CPU / OCR / regex inflight) are sized from
 ``ShieldConfigBundle`` via ``init_concurrency`` (called from
 ``init_shield_runtime`` / lazy first use). Changing limits requires a
-process restart — ``clear_shield_runtime`` does not resize semaphores.
+process restart - ``clear_shield_runtime`` does not resize semaphores.
 """
 
 from __future__ import annotations

@@ -59,6 +59,13 @@ def validate_providers(path: Path) -> int:
             selectors = cfg.get("fileUploadSelectors", [])
             if not isinstance(selectors, list) or not all(isinstance(s, str) and s for s in selectors):
                 fail(f"providers[{i}].requestConfigs[{j}] fileUploadSelectors must be string list")
+            body_format = cfg.get("bodyFormat")
+            if body_format is not None and body_format not in {"json", "form_json"}:
+                fail(f"providers[{i}].requestConfigs[{j}] invalid bodyFormat: {body_format!r}")
+            if body_format == "form_json":
+                form_field = cfg.get("formField")
+                if not isinstance(form_field, str) or not form_field:
+                    fail(f"providers[{i}].requestConfigs[{j}] missing/invalid 'formField' for bodyFormat='form_json'")
     return len(data)
 
 

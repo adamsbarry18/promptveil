@@ -13,6 +13,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { entityLabel } from '@/locales';
 import type { ScanDetection } from '@/types/shield';
 import PvBadge from '@/components/ui/PvBadge.vue';
 
@@ -28,7 +29,7 @@ const groups = computed(() => {
   }
   return Array.from(counts.entries()).map(([entity, count]) => ({
     entity,
-    label: entity.replace(/_/g, ' '),
+    label: entityLabel(entity),
     count,
   }));
 });

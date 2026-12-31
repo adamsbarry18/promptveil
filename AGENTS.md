@@ -1,23 +1,23 @@
-# PromptVeil — Agent Instructions
+# PromptVeil - Agent Instructions
 
 PromptVeil is an open-source (MIT), local-first, stateless AI privacy shield protecting prompts and files sent to generative AI services (ChatGPT, Claude, Mistral Le Chat).
 
 ## Repository Layout
 
-- `apps/backend/` — Single-process, stateless FastAPI backend (Presidio + `BuiltinSpanDetector` + optional in-process ONNX INT8 Privacy Filter + PDF/XLSX/CSV/TXT/OCR file redaction via SSE).
-- `apps/extension/` — Browser extension for Chrome, Edge, and Firefox (WXT + Vue 3 + TypeScript + Tailwind v4 + pure-TS local DLP engine + 4-tab popup).
-- `packages/provider-rules/` — Declarative JSON catalogs and schemas for supported AI providers and policy presets.
-- `scripts/` — Validation and sync scripts (`validate_rules.py`, `sync_provider_rules.py`, `sync_agent_skills.py`).
-- `docs/` — Durable repository-wide documentation.
+- `apps/backend/` - Single-process, stateless FastAPI backend (Presidio + `BuiltinSpanDetector` + optional in-process ONNX INT8 Privacy Filter + PDF/XLSX/CSV/TXT/OCR file redaction via SSE).
+- `apps/extension/` - Browser extension for Chrome, Edge, and Firefox (WXT + Vue 3 + TypeScript + Tailwind v4 + pure-TS local DLP engine + 4-tab popup).
+- `packages/provider-rules/` - Declarative JSON catalogs and schemas for supported AI providers and policy presets.
+- `scripts/` - Validation and sync scripts (`validate_rules.py`, `sync_provider_rules.py`, `sync_agent_skills.py`).
+- `docs/` - Durable repository-wide documentation.
 
 ## Non-Negotiable Product Invariants
 
-1. **No SaaS, no auth, no database, no web dashboard** — All configuration lives inside the 4-tab extension popup.
-2. **Zero raw data persistence or logging** — Never log or persist raw prompts, uploaded file bytes/contents, original filenames, or matched secret values. History stores metadata only.
-3. **Canonical naming** — Brand is `PromptVeil`; domain term is `shield` (`/api/v1/shield/*`, `domain/shield/`, `ShieldAnalysisResponse`, French UI `Bouclier`).
-4. **Minimal browser permissions** — Keep extension permissions strictly limited to `storage`, `tabs`, `scripting`, and `alarms`.
-5. **Single-process backend with lazy optional ONNX** — `ENABLE_ONNX=false` is the default. Never import `onnxruntime`, `tokenizers`, or `huggingface_hub` at module top level.
-6. **Clean product surface** — Keep working plans, phase IDs, and ticket shorthand out of `apps/`, `packages/`, and `docs/`.
+1. **No SaaS, no auth, no database, no web dashboard** - All configuration lives inside the 4-tab extension popup.
+2. **Zero raw data persistence or logging** - Never log or persist raw prompts, uploaded file bytes/contents, original filenames, or matched secret values. History stores metadata only.
+3. **Canonical naming** - Brand is `PromptVeil`; domain term is `shield` (`/api/v1/shield/*`, `domain/shield/`, `ShieldAnalysisResponse`, French UI `Bouclier`).
+4. **Minimal browser permissions** - Keep extension permissions strictly limited to `storage`, `tabs`, `scripting`, and `alarms`.
+5. **Single-process backend with lazy optional ONNX** - `ENABLE_ONNX=false` is the default. Never import `onnxruntime`, `tokenizers`, or `huggingface_hub` at module top level.
+6. **Clean product surface** - Keep working plans, phase IDs, and ticket shorthand out of `apps/`, `packages/`, and `docs/`.
 
 ## Single Sources of Truth (SSOT)
 

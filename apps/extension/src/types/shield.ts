@@ -102,7 +102,8 @@ export interface AnalyzePromptPayload {
 export interface AnalyzeFilePayload {
   fileName: string;
   fileType: string;
-  fileBytes: number[];
+  fileBytes?: number[];
+  fileBase64?: string;
   providerId?: string;
   providerName?: string;
   requestHost: string;

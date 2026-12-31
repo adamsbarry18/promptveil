@@ -1,8 +1,8 @@
 {
   "extName": {
-    "message": "PromptVeil — Bouclier IA"
+    "message": "PromptVeil - Bouclier IA"
   },
   "extDescription": {
-    "message": "Extension open source qui protège vos prompts et fichiers contre les fuites de données sur ChatGPT, Claude et Mistral Le Chat."
+    "message": "Bouclier open source protégeant vos prompts et fichiers sur ChatGPT, Claude, Gemini, Grok, Perplexity, DeepSeek et Mistral."
   }
 }

@@ -30,6 +30,28 @@
           "input[type=\"file\"][id=\"upload-files\"]",
           "input[type=\"file\"][tabindex=\"-1\"]:not([accept])"
         ]
+      },
+      {
+        "name": "authenticated_legacy",
+        "urlPattern": "/backend-api/conversation",
+        "promptPath": "messages[-1].content.parts",
+        "optional": true,
+        "fileUploadSelectors": [
+          "#upload-files",
+          "input[type=\"file\"][id=\"upload-files\"]",
+          "input[type=\"file\"][tabindex=\"-1\"]:not([accept])"
+        ]
+      },
+      {
+        "name": "anonymous_legacy",
+        "urlPattern": "/backend-anon/conversation",
+        "promptPath": "messages[-1].content.parts",
+        "optional": true,
+        "fileUploadSelectors": [
+          "#upload-files",
+          "input[type=\"file\"][id=\"upload-files\"]",
+          "input[type=\"file\"][tabindex=\"-1\"]:not([accept])"
+        ]
       }
     ]
   },
@@ -94,6 +116,126 @@
         "optional": true,
         "fileUploadSelectors": [
           "input[name=\"file-upload\"][type=\"file\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gemini",
+    "name": "Gemini",
+    "vendor": "Google",
+    "category": "chat_assistant",
+    "description": "Google's conversational AI assistant.",
+    "website": "https://gemini.google.com",
+    "domains": ["gemini.google.com"],
+    "enabled": true,
+    "promptProtection": true,
+    "fileProtection": true,
+    "requestConfigs": [
+      {
+        "name": "stream_generate",
+        "urlPattern": "/_/BardChatUi/data/assistant.lamda.BardFrontendService/StreamGenerate",
+        "promptPath": "[1].@json[0][0]",
+        "bodyFormat": "form_json",
+        "formField": "f.req",
+        "fileUploadSelectors": [
+          "input[type=\"file\"][name=\"Filedata\"]",
+          "input[type=\"file\"]"
+        ]
+      },
+      {
+        "name": "stream_generate_multi_account",
+        "urlPattern": "/u/*/_/BardChatUi/data/assistant.lamda.BardFrontendService/StreamGenerate",
+        "promptPath": "[1].@json[0][0]",
+        "bodyFormat": "form_json",
+        "formField": "f.req",
+        "optional": true,
+        "fileUploadSelectors": [
+          "input[type=\"file\"][name=\"Filedata\"]",
+          "input[type=\"file\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "grok",
+    "name": "Grok",
+    "vendor": "xAI",
+    "category": "chat_assistant",
+    "description": "xAI's conversational AI assistant.",
+    "website": "https://grok.com",
+    "domains": ["grok.com"],
+    "enabled": true,
+    "promptProtection": true,
+    "fileProtection": true,
+    "requestConfigs": [
+      {
+        "name": "new_conversation",
+        "urlPattern": "/rest/app-chat/conversations/new",
+        "promptPath": "message",
+        "fileUploadSelectors": [
+          "input[type=\"file\"]"
+        ]
+      },
+      {
+        "name": "conversation_reply",
+        "urlPattern": "/rest/app-chat/conversations/*/responses",
+        "promptPath": "message",
+        "fileUploadSelectors": [
+          "input[type=\"file\"]"
+        ]
+      },
+      {
+        "name": "conversation_reply_subpath",
+        "urlPattern": "/rest/app-chat/conversations/*/responses/*",
+        "promptPath": "message",
+        "optional": true,
+        "fileUploadSelectors": [
+          "input[type=\"file\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "perplexity",
+    "name": "Perplexity",
+    "vendor": "Perplexity AI",
+    "category": "chat_assistant",
+    "description": "Perplexity AI's conversational answer engine.",
+    "website": "https://www.perplexity.ai",
+    "domains": ["perplexity.ai"],
+    "enabled": true,
+    "promptProtection": true,
+    "fileProtection": true,
+    "requestConfigs": [
+      {
+        "name": "sse_ask",
+        "urlPattern": "/rest/sse/perplexity_ask",
+        "promptPath": "query_str",
+        "fileUploadSelectors": [
+          "input[type=\"file\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "deepseek",
+    "name": "DeepSeek",
+    "vendor": "DeepSeek",
+    "category": "chat_assistant",
+    "description": "DeepSeek's conversational AI assistant.",
+    "website": "https://chat.deepseek.com",
+    "domains": ["chat.deepseek.com"],
+    "enabled": true,
+    "promptProtection": true,
+    "fileProtection": true,
+    "requestConfigs": [
+      {
+        "name": "completion",
+        "urlPattern": "/api/v0/chat/completion",
+        "promptPath": "prompt",
+        "fileUploadSelectors": [
+          "input[type=\"file\"]"
         ]
       }
     ]

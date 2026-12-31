@@ -28,7 +28,7 @@
           </div>
         </div>
 
-        <PvBadge :tone="engineTone">{{ result.engine_mode }}</PvBadge>
+        <PvBadge :tone="engineTone">{{ engineLabel(result.engine_mode) }}</PvBadge>
       </div>
 
       <!-- Body -->
@@ -64,8 +64,8 @@
             :key="pol.id"
             class="flex items-center justify-between rounded-lg bg-[var(--pv-surface-elevated)] px-2.5 py-1.5 text-xs"
           >
-            <span class="font-medium text-[var(--pv-text-strong)]">{{ pol.name }}</span>
-            <PvBadge :tone="pol.action">{{ pol.action }}</PvBadge>
+            <span class="font-medium text-[var(--pv-text-strong)]">{{ presetName(pol.id, pol.name) }}</span>
+            <PvBadge :tone="pol.action">{{ actionLabel(pol.action) }}</PvBadge>
           </div>
         </div>
       </div>
@@ -108,7 +108,7 @@ import {
   ShieldCheckIcon,
   TriangleAlertIcon,
 } from 'lucide-vue-next';
-import { t } from '@/locales';
+import { actionLabel, engineLabel, presetName, t } from '@/locales';
 import type { ShieldAnalysisResponse, ModalResolution } from '@/types/shield';
 import PvAlert from '@/components/ui/PvAlert.vue';
 import PvBadge from '@/components/ui/PvBadge.vue';
@@ -132,7 +132,7 @@ const copied = ref(false);
 const isBlock = computed(() => props.result?.action === 'block');
 const isSanitize = computed(() => props.result?.action === 'sanitize');
 const isAlert = computed(() => props.result?.action === 'alert');
-const isFileLocalNotice = computed(() => props.result?.error_code === 'backend_required_for_files');
+const isFileLocalNotice = computed(() => props.result?.error_code === 'server_required_for_files');
 
 const statusTone = computed<'block' | 'sanitize' | 'alert'>(() => {
   if (isBlock.value) return 'block';
@@ -171,13 +171,14 @@ const showSanitizedPreview = computed(
 
 const canSendSanitized = computed(() => {
   if (!props.result || isFileLocalNotice.value) return false;
+  if (!isSanitize.value && !isBlock.value) return false;
   if (props.sourceType === 'prompt') {
-    return isSanitize.value && Boolean(props.result.sanitized_prompt);
+    return Boolean(props.result.sanitized_prompt);
   }
   const hasArtifact = (props.result.outputs ?? []).some((o) =>
     (o.artifacts ?? []).some((a) => a.kind === 'inline_base64' && Boolean(a.inline_base64)),
   );
-  return isSanitize.value && hasArtifact;
+  return hasArtifact;
 });
 
 async function copySanitized(): Promise<void> {

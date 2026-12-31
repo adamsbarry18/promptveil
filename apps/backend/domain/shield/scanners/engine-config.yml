@@ -152,10 +152,10 @@ recognizers:
           context: [french, identity, card, national, document]
       patterns:
         - name: French ID Card Pattern
-          regex: "\\b[0-9]{12}\\b"
+          regex: "(?<!\\+)\\b[0-9]{12}\\b"
           score: 0.8
         - name: French ID Card Pattern with separators
-          regex: "\\b[0-9]{3}[\\s.-]?[0-9]{3}[\\s.-]?[0-9]{3}[\\s.-]?[0-9]{3}\\b"
+          regex: "(?<!\\+)\\b[0-9]{3}[\\s.-]?[0-9]{3}[\\s.-]?[0-9]{3}[\\s.-]?[0-9]{3}\\b"
           score: 0.8
       type: custom
   

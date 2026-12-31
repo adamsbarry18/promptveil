@@ -91,11 +91,19 @@ def _decode_text_payload(file_bytes: bytes) -> tuple[str, str]:
     if not file_bytes:
         return "", "utf-8"
 
+    if file_bytes.startswith(b"\xef\xbb\xbf"):
+        return file_bytes.decode("utf-8-sig"), "utf-8-sig"
+
+    try:
+        return file_bytes.decode("utf-8"), "utf-8"
+    except UnicodeDecodeError:
+        pass
+
     best_match = from_bytes(file_bytes).best()
     if best_match is not None and best_match.encoding:
         return str(best_match), best_match.encoding
 
-    for encoding in ("utf-8-sig", "utf-16", "latin-1"):
+    for encoding in ("utf-16", "latin-1"):
         try:
             return file_bytes.decode(encoding), encoding
         except UnicodeDecodeError:

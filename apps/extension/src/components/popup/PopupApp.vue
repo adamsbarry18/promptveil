@@ -155,7 +155,7 @@ const headerBadgeTone = computed<'allow' | 'accent' | 'alert' | 'primary'>(() =>
   if (isPaused(settings.value)) return 'alert';
   if (settings.value.engineMode === 'local') return 'primary';
   if (health.value?.reachable) return 'allow';
-  return 'accent';
+  return settings.value.engineMode === 'hybrid' ? 'primary' : 'alert';
 });
 
 const headerBadgeText = computed(() => {
@@ -244,9 +244,20 @@ async function handleUpdateProviders(next: AIProvider[]): Promise<void> {
 }
 
 async function handleUpdateSettings(patch: Partial<PromptVeilSettings>): Promise<void> {
+  const prevMode = settings.value.engineMode;
+  const prevUrl = settings.value.backendUrl;
   settings.value = await saveSettings(patch);
   if (patch.theme) applyTheme(settings.value.theme);
   if (patch.locale) setActiveLocale(settings.value.locale);
+
+  if (settings.value.engineMode === 'local') {
+    health.value = null;
+  } else if (
+    (patch.engineMode && patch.engineMode !== prevMode) ||
+    (patch.backendUrl !== undefined && settings.value.backendUrl !== prevUrl)
+  ) {
+    void refreshHealth(settings.value.backendUrl);
+  }
 }
 
 async function handleClearHistory(): Promise<void> {
@@ -283,7 +294,9 @@ async function handleImportConfig(jsonText: string): Promise<void> {
       providers?: AIProvider[];
     };
     if (parsed.settings) {
-      await handleUpdateSettings(parsed.settings);
+      const { ...cleanSettings } = parsed.settings as Record<string, unknown>;
+      delete cleanSettings.failMode;
+      await handleUpdateSettings(cleanSettings as Partial<PromptVeilSettings>);
     }
     if (Array.isArray(parsed.policies)) {
       policies.value = await savePolicies(parsed.policies);
@@ -307,6 +320,8 @@ async function handleResetAll(): Promise<void> {
 
 onMounted(async () => {
   await Promise.all([hydrate(), loadCurrentTabHost()]);
-  void refreshHealth();
+  if (settings.value.engineMode !== 'local') {
+    void refreshHealth();
+  }
 });
 </script>

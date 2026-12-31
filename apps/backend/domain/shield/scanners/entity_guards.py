@@ -227,6 +227,8 @@ def guard_structured(source_text: str, result: RecognizerResult) -> str | None:
     if entity_type == "FR_ID_CARD":
         start = int(result.start)
         end = int(result.end)
+        if start > 0 and source_text[start - 1] == "+":
+            return "invalid_fr_id_phone_prefix"
         if _digit_match_is_substring_of_larger_run(source_text, start, end):
             return "invalid_fr_id_substring"
         if not fr_id_card_ok(raw_value):

@@ -1,7 +1,9 @@
 import { FileUploadHandler } from '@/content/file-upload-handler';
 import { NetworkAnalyzer } from '@/content/network-analyzer';
+import { PromptSubmitHandler } from '@/content/prompt-submit-handler';
 import { ProviderMatcher } from '@/content/provider-matcher';
 import { ContentUIManager } from '@/content/ui-manager';
+import { PROVIDERS_STORAGE_KEY } from '@/storage/providers';
 import type { ProgressDisplay } from '@/types/shield';
 
 const PING_TYPE = 'promptveil:content:ping';
@@ -29,9 +31,34 @@ export default defineContentScript({
     const matcher = new ProviderMatcher();
     const fileHandler = new FileUploadHandler(matcher, ui);
     const analyzer = new NetworkAnalyzer(() => matcher.currentProvider, ui);
+    const promptHandler = new PromptSubmitHandler(matcher, ui, (text) =>
+      analyzer.approvePromptOnce(text),
+    );
 
     analyzer.setup();
-    analyzer.injectInterceptor();
+
+    let handlersSetup = false;
+    const ensureHandlersSetup = () => {
+      if (handlersSetup) return;
+      handlersSetup = true;
+      fileHandler.setup(ctx.signal);
+      promptHandler.setup(ctx.signal);
+    };
+
+    const syncHostProvider = async () => {
+      const matched = await matcher.matchHost(window.location.hostname);
+      analyzer.pushProviderConfigs();
+      if (matched) ensureHandlersSetup();
+    };
+
+    const storageHandler = (
+      changes: Record<string, Browser.storage.StorageChange>,
+      areaName: string,
+    ): void => {
+      if (areaName !== 'local' || !changes[PROVIDERS_STORAGE_KEY]) return;
+      void syncHostProvider();
+    };
+    browser.storage.onChanged.addListener(storageHandler);
 
     const progressHandler = (message: unknown): void => {
       const msg = message as { type?: string; display?: ProgressDisplay };
@@ -44,23 +71,11 @@ export default defineContentScript({
     ctx.onInvalidated(() => {
       browser.runtime.onMessage.removeListener(handshakeHandler);
       browser.runtime.onMessage.removeListener(progressHandler);
+      browser.storage.onChanged.removeListener(storageHandler);
       analyzer.teardown();
       ui.teardown();
     });
 
-    const boot = async () => {
-      const matched = await matcher.matchHost(window.location.hostname);
-      if (!matched) return;
-      analyzer.pushProviderConfigs();
-      if (matcher.hasFileProtection()) {
-        fileHandler.setup(ctx.signal);
-      }
-    };
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => void boot(), { once: true });
-    } else {
-      void boot();
-    }
+    void syncHostProvider();
   },
 });
