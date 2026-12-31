@@ -1,0 +1,36 @@
+# Contributing to PromptVeil
+
+Thank you for contributing to [**PromptVeil**](https://github.com/adamsbarry18/promptveil)!
+
+## Development Setup
+
+Prerequisites:
+- Python 3.12+ and [uv](https://docs.astral.sh/uv/)
+- Node.js 22+ / 24 LTS and npm
+- Optional: Docker Desktop & Tesseract OCR (`eng` + `fra`)
+
+```bash
+make setup
+make test
+make lint
+make validate-rules
+```
+
+## Adding a New AI Provider
+
+1. Edit `packages/provider-rules/providers.json` following `packages/provider-rules/schema/provider.schema.json`.
+2. Add the provider's domains and `requestConfigs` (`urlPattern`, `promptPath`, optional `fileUploadPath`).
+3. Run `make validate-rules` and verify prompt/file interception in Chrome/Edge/Firefox.
+4. Keep `apps/extension/src/data/` synced when updating provider rules (or run the sync step).
+5. Open a pull request describing the provider endpoint structure (never include personal tokens or private URLs).
+
+## Code Standards
+
+- **Python (`apps/backend`)**: `ruff`, `mypy`, `pytest` (type annotations required on API/core/engines code).
+- **Extension (`apps/extension`)**: strict TypeScript, ESLint, Prettier, `vue-tsc`, Vitest.
+- **Privacy rule**: Never log raw prompts, uploaded file contents, or matched secret values anywhere.
+
+## Maintainer & Contributors
+
+- **Author & Maintainer**: [Adams (`@adamsbarry18`)](https://github.com/adamsbarry18)
+- **Contributors**: See [GitHub Contributors](https://github.com/adamsbarry18/promptveil/graphs/contributors)

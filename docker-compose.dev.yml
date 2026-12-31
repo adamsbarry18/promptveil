@@ -1,0 +1,11 @@
+services:
+  backend:
+    volumes:
+      - ./apps/backend:/app
+      - nltk_data:/usr/local/nltk_data
+      - spacy_models:/data/models/spacy
+      - hf_cache:/data/models/huggingface
+    environment:
+      - DEBUG=true
+      - LOG_LEVEL=DEBUG
+    command: ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]

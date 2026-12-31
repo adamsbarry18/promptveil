@@ -1,0 +1,45 @@
+# Shield entity catalog — contract layer (PR + deploy).
+# SSOT for entity identity and eval equivalence groups.
+# Allowlist / policy / calibration thresholds / ScanProfile use these ids
+# exactly (same labels the scanners emit). No ScanProfile aliases.
+# spaCy supplies tokens and lemmas only; it is not a detection source.
+
+schema_version: 1
+
+entities:
+  ACCOUNT_NUMBER:
+    eval_group: ACCOUNT_NUMBER
+  CREDIT_CARD:
+    eval_group: CREDIT_CARD
+  DATE_TIME:
+    eval_group: date
+  EMAIL_ADDRESS:
+    eval_group: EMAIL_ADDRESS
+  FR_ID_CARD:
+    eval_group: FR_ID_CARD
+  FR_NIR:
+    eval_group: FR_NIR
+  FR_PASSPORT:
+    eval_group: FR_PASSPORT
+  IBAN_CODE:
+    eval_group: IBAN_CODE
+  IP_ADDRESS:
+    eval_group: IP_ADDRESS
+  LOCATION:
+    eval_group: identity
+  PERSON:
+    eval_group: identity
+  PHONE_NUMBER:
+    eval_group: PHONE_NUMBER
+  SECRET:
+    eval_group: SECRET
+  UK_NHS:
+    eval_group: UK_NHS
+  URL:
+    eval_group: URL
+  US_BANK_NUMBER:
+    eval_group: US_BANK_NUMBER
+  US_ITIN:
+    eval_group: US_ITIN
+  US_PASSPORT:
+    eval_group: US_PASSPORT

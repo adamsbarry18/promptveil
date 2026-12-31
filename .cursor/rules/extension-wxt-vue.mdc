@@ -1,0 +1,16 @@
+---
+description: "Conventions for the WXT, Vue 3, TypeScript, Tailwind v4 browser extension and MAIN-world interceptor"
+globs: "apps/extension/**"
+alwaysApply: false
+---
+
+# Browser Extension (WXT + Vue 3 + Tailwind v4)
+
+- **Strict TypeScript & Vue 3**: Use `<script setup lang="ts">`, avoid `any`, and keep `vue-tsc -b --noEmit` and ESLint clean.
+- **Shadow DOM isolation**: Maintain Tailwind v4 `:host` resets in `src/assets/css/main.css` (built to `public/shadow-dom.css`) and keep `sourcemap: !isDevelopment` in `wxt.config.ts`.
+- **Interceptor security**: `src/interceptor/` builds into `public/request-interceptor.js` via `vite.interceptor.config.ts`. Authenticate all `window.postMessage` messages with the session nonce. In `src/interceptor/prompt.ts`, numeric `promptPath` segments must handle both object keys (`"0"`) and array indices.
+- **Local DLP engine**: Keep `src/local-engine/` pure TypeScript with zero runtime dependencies.
+- **Minimal permissions**: Keep manifest permissions limited to `storage`, `tabs`, `scripting`, and `alarms`.
+- **EN/FR i18n parity**: Keep keys synchronized across `src/locales/{en,fr}.json` and `src/locales/app/{en,fr}.json` (enforced by `tests/i18n-locales.test.ts`).
+- **Synced catalogs**: Never hand-edit `src/data/*.json`; edit `packages/provider-rules/*.json` and run `make sync-rules`.
+- **Verify**: `npm test && npm run typecheck && npm run lint && npm run build:chrome`.

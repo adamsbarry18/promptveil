@@ -1,0 +1,13 @@
+---
+description: "Apply when touching data handling, logging, regexes, message passing, browser permissions, CORS, Docker, or privacy/security-sensitive logic"
+alwaysApply: false
+---
+
+# Security & Privacy Guardrails
+
+- **Zero raw data retention**: Never log, persist, or send to external telemetry any raw prompt text, uploaded file contents, original filenames, or matched secret values.
+- **Origin & nonce verification**: Any bridge between MAIN-world scripts and content scripts must verify the session nonce and message structure before acting.
+- **ReDoS safety**: Bound regex quantifiers and preserve configured `match_timeout_seconds` / `max_pattern_length` limits.
+- **Fail-mode clarity**: Keep `fallback_local`, `fail-closed`, and `fail-open` semantics explicit and tested; never silently weaken a blocking policy.
+- **Minimal attack surface**: Do not add SaaS endpoints, auth tokens, cookie/identity browser permissions, or remote analytics/crash reporters.
+- **Dependency hygiene**: Treat optional ML/OCR dependencies (`onnxruntime`, `tokenizers`, `huggingface_hub`) as isolated lazy imports; never widen default container privileges unnecessarily.

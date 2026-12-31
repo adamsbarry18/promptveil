@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://promptveil.dev/schemas/policy-preset.schema.json",
+  "title": "PromptVeil Policy Presets",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "description",
+      "dataCategory",
+      "severity",
+      "action",
+      "enabled",
+      "entities",
+      "bannedWords",
+      "regexPatterns"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "id": { "type": "string", "minLength": 1 },
+      "name": { "type": "string", "minLength": 1 },
+      "description": { "type": "string" },
+      "dataCategory": {
+        "type": "string",
+        "enum": [
+          "pii",
+          "pci",
+          "phi",
+          "secret",
+          "financial_information",
+          "network_information",
+          "business_information",
+          "ip",
+          "other"
+        ]
+      },
+      "severity": {
+        "type": "string",
+        "enum": ["low", "medium", "high"]
+      },
+      "action": {
+        "type": "string",
+        "enum": ["block", "sanitize", "alert"]
+      },
+      "enabled": { "type": "boolean" },
+      "entities": {
+        "type": "array",
+        "items": { "type": "string", "minLength": 1 }
+      },
+      "bannedWords": {
+        "type": "array",
+        "items": { "type": "string", "minLength": 1 }
+      },
+      "regexPatterns": {
+        "type": "array",
+        "items": { "type": "string", "minLength": 1 }
+      },
+      "appliedLanguages": {
+        "type": ["array", "null"],
+        "items": { "type": "string", "enum": ["en", "fr"] }
+      },
+      "isCustom": { "type": "boolean" }
+    }
+  }
+}

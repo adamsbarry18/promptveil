@@ -1,0 +1,47 @@
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Python / uv
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Node / WXT / Extension
+node_modules/
+.output/
+.wxt/
+release/
+*.zip
+*.crx
+*.xpi
+apps/extension/public/shadow-dom.css
+apps/extension/public/request-interceptor.js
+apps/extension/public/request-interceptor.js.map
+
+# Docker / Local data
+data/
+models/
+*.log
+
+# Agent local scratch
+.cursor/phased-plans/*.md
+!.cursor/phased-plans/README.md

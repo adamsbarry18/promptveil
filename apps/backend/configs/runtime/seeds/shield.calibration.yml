@@ -1,0 +1,113 @@
+schema_version: 3
+version: candidate:baseline
+model_pins:
+  presidio-analyzer: 2.2.364
+  spacy: 3.8.16
+calibrators:
+  FrPassportRecognizer:en:
+    kind: lookup
+    table:
+      '0.7': 0.979167
+      '1': 0.992958
+  FrPassportRecognizer:fr:
+    kind: lookup
+    table:
+      '0.7': 0.981818
+      '1': 0.990826
+thresholds:
+  ACCOUNT_NUMBER: 0.5
+  CREDIT_CARD: 0.05
+  DATE_TIME: 0.5
+  EMAIL_ADDRESS: 0.5
+  FR_ID_CARD: 0.05
+  FR_NIR: 0.05
+  FR_PASSPORT: 0.05
+  IBAN_CODE: 0.05
+  IP_ADDRESS: 0.5
+  LOCATION: 0.5
+  PERSON: 0.5
+  PHONE_NUMBER: 0.5
+  SECRET: 0.5
+  UK_NHS: 0.05
+  URL: 0.5
+  US_BANK_NUMBER: 0.5
+  US_ITIN: 0.5
+  US_PASSPORT: 0.5
+policy_snapshot:
+  ACCOUNT_NUMBER:
+    target_recall: 0.97
+    max_fpr_clean: 0.05
+    max_fpr_hardneg: 0.5
+    min_holdout_recall: 0.694768
+  CREDIT_CARD:
+    target_recall: 0.99
+    max_fpr_clean: 0.05
+    max_fpr_hardneg: 0.1
+    min_holdout_recall: 0.986022
+  DATE_TIME:
+    target_recall: 0.95
+    max_fpr_clean: 0.2
+    max_fpr_hardneg: 0.4
+    min_holdout_recall: 0.875004
+  EMAIL_ADDRESS:
+    target_recall: 0.97
+    max_fpr_clean: 0.05
+    max_fpr_hardneg: 0.1
+    min_holdout_recall: 0.626197
+  FR_ID_CARD:
+    target_recall: 0.99
+    max_fpr_clean: 0.05
+    max_fpr_hardneg: 0.1
+    min_holdout_recall: 0.839778
+  FR_NIR:
+    target_recall: 0.99
+    max_fpr_clean: 0.05
+    max_fpr_hardneg: 0.1
+    min_holdout_recall: 0.752661
+  FR_PASSPORT:
+    target_recall: 0.99
+    max_fpr_clean: 0.05
+    max_fpr_hardneg: 0.1
+    min_holdout_recall: 0.877759
+  IBAN_CODE:
+    target_recall: 0.99
+    max_fpr_clean: 0.05
+    max_fpr_hardneg: 0.1
+    min_holdout_recall: 0.987356
+  IP_ADDRESS:
+    target_recall: 0.97
+    max_fpr_clean: 0.05
+    max_fpr_hardneg: 0.1
+    min_holdout_recall: 0.0
+  LOCATION:
+    target_recall: 0.95
+    max_fpr_clean: 0.2
+    max_fpr_hardneg: 0.5
+    min_holdout_recall: 0.656334
+  PERSON:
+    target_recall: 0.9
+    max_fpr_clean: 0.2
+    max_fpr_hardneg: 0.2
+    min_holdout_recall: 0.758561
+  PHONE_NUMBER:
+    target_recall: 0.97
+    max_fpr_clean: 0.05
+    max_fpr_hardneg: 0.1
+    min_holdout_recall: 0.764894
+  SECRET:
+    target_recall: 0.97
+    max_fpr_clean: 0.05
+    max_fpr_hardneg: 0.1
+    min_holdout_recall: 0.30501
+  UK_NHS:
+    target_recall: 0.99
+    max_fpr_clean: 0.05
+    max_fpr_hardneg: 0.1
+    min_holdout_recall: 0.974699
+  URL:
+    target_recall: 0.0706
+    max_fpr_clean: 0.05
+    max_fpr_hardneg: 0.1
+    min_holdout_recall: 0.040837
+promoted_at: '2026-09-15T08:43:21Z'
+run_id: 22eff989-4f7e-4779-be0b-a32099343cef

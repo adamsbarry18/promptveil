@@ -1,0 +1,18 @@
+---
+description: "Rules for editing declarative AI provider catalogs and policy presets"
+globs: "packages/provider-rules/**, apps/extension/src/data/**"
+alwaysApply: false
+---
+
+# Provider Rules & Policy Presets
+
+- **SSOT**: `packages/provider-rules/providers.json` and `packages/provider-rules/policy-presets.json` are the only editable copies. Files under `apps/extension/src/data/` are synced outputs — never edit them directly.
+- **Schema compliance**: Every entry must satisfy `packages/provider-rules/schema/*.schema.json`.
+- **Supported `promptPath` syntax**: Simple keys (`prompt`), nested paths with numeric object keys (`0.json.content[0].text`), and negative array indices (`messages[-1].content.parts`).
+- **Privacy**: Never commit personal auth tokens, session IDs, or private URLs.
+- **Required commands after edits**:
+  ```bash
+  make sync-rules
+  make validate-rules
+  ```
+- Follow `docs/add-provider.md` (or skill `add-ai-provider`) and add prompt extraction/replacement tests in `apps/extension/tests/interceptor-prompt.test.ts`.

@@ -1,0 +1,14 @@
+---
+description: "Documentation placement, naming, current-state style, and surface hygiene rules"
+globs: "**/*.md, docs/**"
+alwaysApply: false
+---
+
+# Documentation Guidelines
+
+- **Naming**: Use lowercase hyphenated filenames for docs (e.g., `self-hosting.md`, `add-provider.md`), except standard uppercase names (`README.md`, `AGENTS.md`, `SKILL.md`, `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE`).
+- **Placement**: Repo-wide guides live in `docs/`; service-specific docs live in `apps/<app>/README.md`. Keep folders flat.
+- **Current state only**: Describe what the system *is*, not PR history or migration diaries. Avoid titles like "New Implementation", "Changes", or "Migration".
+- **No process scaffolding**: Never put phase IDs (`P0`, `P1a`), ticket codenames, or links to `.cursor/phased-plans/` inside `apps/`, `packages/`, or `docs/`.
+- **Concise & actionable**: Prefer copy-pasteable commands, keep docs under 500 lines, and use relative links.
+- **Canonical wording**: Use `PromptVeil` and `shield` (`Bouclier` in French UI).

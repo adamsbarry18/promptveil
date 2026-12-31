@@ -1,0 +1,238 @@
+@import 'tailwindcss';
+@plugin '../../utils/tw-rem-to-px.ts';
+
+/* --------------- TAILWIND V4 SHADOW DOM PROPERTY RESET --------------- */
+:host {
+  --tw-divide-y-reverse: 0;
+  --tw-border-style: solid;
+  --tw-font-weight: initial;
+  --tw-tracking: initial;
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
+  --tw-translate-z: 0;
+  --tw-rotate-x: rotateX(0);
+  --tw-rotate-y: rotateY(0);
+  --tw-rotate-z: rotateZ(0);
+  --tw-skew-x: skewX(0);
+  --tw-skew-y: skewY(0);
+  --tw-space-x-reverse: 0;
+  --tw-gradient-position: initial;
+  --tw-gradient-from: #0000;
+  --tw-gradient-via: #0000;
+  --tw-gradient-to: #0000;
+  --tw-gradient-stops: initial;
+  --tw-gradient-via-stops: initial;
+  --tw-gradient-from-position: 0%;
+  --tw-gradient-via-position: 50%;
+  --tw-gradient-to-position: 100%;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-color: initial;
+  --tw-inset-shadow: 0 0 #0000;
+  --tw-inset-shadow-color: initial;
+  --tw-ring-color: initial;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-inset-ring-color: initial;
+  --tw-inset-ring-shadow: 0 0 #0000;
+  --tw-ring-inset: initial;
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-blur: initial;
+  --tw-brightness: initial;
+  --tw-contrast: initial;
+  --tw-grayscale: initial;
+  --tw-hue-rotate: initial;
+  --tw-invert: initial;
+  --tw-opacity: initial;
+  --tw-saturate: initial;
+  --tw-sepia: initial;
+  --tw-drop-shadow: initial;
+  --tw-duration: initial;
+  --tw-ease: initial;
+}
+
+/* ==========================================================================
+   PROMPTVEIL DESIGN SYSTEM — Cobalt / Cyan / Slate (Dark-First + Light Mode)
+   ========================================================================== */
+
+:root,
+:host,
+[data-theme='dark'],
+:host([data-theme='dark']) {
+  color-scheme: dark;
+
+  --pv-primary: #6366f1;
+  --pv-primary-hover: #818cf8;
+  --pv-primary-soft: rgba(99, 102, 241, 0.16);
+  --pv-accent: #06b6d4;
+  --pv-accent-soft: rgba(6, 182, 212, 0.16);
+
+  /* Semantic Action Tokens */
+  --pv-allow: #10b981;
+  --pv-allow-soft: rgba(16, 185, 129, 0.15);
+  --pv-sanitize: #0ea5e9;
+  --pv-sanitize-soft: rgba(14, 165, 233, 0.15);
+  --pv-alert: #f59e0b;
+  --pv-alert-soft: rgba(245, 158, 11, 0.16);
+  --pv-block: #f43f5e;
+  --pv-block-soft: rgba(244, 63, 94, 0.16);
+
+  /* Surfaces (Deep Slate) */
+  --pv-bg: #090e1a;
+  --pv-surface: #111827;
+  --pv-surface-elevated: #1e293b;
+  --pv-surface-hover: #263449;
+  --pv-border: rgba(148, 163, 184, 0.18);
+  --pv-border-strong: rgba(148, 163, 184, 0.3);
+
+  /* Text */
+  --pv-text: #e2e8f0;
+  --pv-text-strong: #f8fafc;
+  --pv-text-muted: #94a3b8;
+  --pv-text-dim: #64748b;
+  --pv-text-inverted: #090e1a;
+
+  /* Fonts */
+  --pv-font-sans: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --pv-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+[data-theme='light'],
+:host([data-theme='light']) {
+  color-scheme: light;
+
+  --pv-primary: #4f46e5;
+  --pv-primary-hover: #4338ca;
+  --pv-primary-soft: rgba(79, 70, 229, 0.11);
+  --pv-accent: #0891b2;
+  --pv-accent-soft: rgba(8, 145, 178, 0.12);
+
+  /* Semantic Action Tokens */
+  --pv-allow: #059669;
+  --pv-allow-soft: rgba(16, 185, 129, 0.12);
+  --pv-sanitize: #0284c7;
+  --pv-sanitize-soft: rgba(14, 165, 233, 0.12);
+  --pv-alert: #d97706;
+  --pv-alert-soft: rgba(245, 158, 11, 0.14);
+  --pv-block: #e11d48;
+  --pv-block-soft: rgba(244, 63, 94, 0.12);
+
+  /* Surfaces (Porcelain) */
+  --pv-bg: #f8fafc;
+  --pv-surface: #ffffff;
+  --pv-surface-elevated: #f1f5f9;
+  --pv-surface-hover: #e2e8f0;
+  --pv-border: rgba(15, 23, 42, 0.1);
+  --pv-border-strong: rgba(15, 23, 42, 0.2);
+
+  /* Text */
+  --pv-text: #334155;
+  --pv-text-strong: #0f172a;
+  --pv-text-muted: #64748b;
+  --pv-text-dim: #94a3b8;
+  --pv-text-inverted: #ffffff;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']),
+  :host(:not([data-theme='dark'])) {
+    color-scheme: light;
+    --pv-primary: #4f46e5;
+    --pv-primary-hover: #4338ca;
+    --pv-primary-soft: rgba(79, 70, 229, 0.11);
+    --pv-accent: #0891b2;
+    --pv-accent-soft: rgba(8, 145, 178, 0.12);
+    --pv-allow: #059669;
+    --pv-allow-soft: rgba(16, 185, 129, 0.12);
+    --pv-sanitize: #0284c7;
+    --pv-sanitize-soft: rgba(14, 165, 233, 0.12);
+    --pv-alert: #d97706;
+    --pv-alert-soft: rgba(245, 158, 11, 0.14);
+    --pv-block: #e11d48;
+    --pv-block-soft: rgba(244, 63, 94, 0.12);
+    --pv-bg: #f8fafc;
+    --pv-surface: #ffffff;
+    --pv-surface-elevated: #f1f5f9;
+    --pv-surface-hover: #e2e8f0;
+    --pv-border: rgba(15, 23, 42, 0.1);
+    --pv-border-strong: rgba(15, 23, 42, 0.2);
+    --pv-text: #334155;
+    --pv-text-strong: #0f172a;
+    --pv-text-muted: #64748b;
+    --pv-text-dim: #94a3b8;
+    --pv-text-inverted: #ffffff;
+  }
+}
+
+@theme {
+  --color-pv-primary: var(--pv-primary);
+  --color-pv-primary-hover: var(--pv-primary-hover);
+  --color-pv-primary-soft: var(--pv-primary-soft);
+  --color-pv-accent: var(--pv-accent);
+  --color-pv-accent-soft: var(--pv-accent-soft);
+
+  --color-pv-allow: var(--pv-allow);
+  --color-pv-allow-soft: var(--pv-allow-soft);
+  --color-pv-sanitize: var(--pv-sanitize);
+  --color-pv-sanitize-soft: var(--pv-sanitize-soft);
+  --color-pv-alert: var(--pv-alert);
+  --color-pv-alert-soft: var(--pv-alert-soft);
+  --color-pv-block: var(--pv-block);
+  --color-pv-block-soft: var(--pv-block-soft);
+
+  --color-pv-bg: var(--pv-bg);
+  --color-pv-surface: var(--pv-surface);
+  --color-pv-surface-elevated: var(--pv-surface-elevated);
+  --color-pv-surface-hover: var(--pv-surface-hover);
+  --color-pv-border: var(--pv-border);
+  --color-pv-border-strong: var(--pv-border-strong);
+
+  --color-pv-text: var(--pv-text);
+  --color-pv-text-strong: var(--pv-text-strong);
+  --color-pv-text-muted: var(--pv-text-muted);
+  --color-pv-text-dim: var(--pv-text-dim);
+}
+
+@layer base {
+  body,
+  :host {
+    margin: 0;
+    padding: 0;
+    font-family: var(--pv-font-sans);
+    color: var(--pv-text);
+    background-color: var(--pv-bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  [role='button'] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: var(--pv-font-mono);
+  }
+}
+
+/* Custom thin scrollbars */
+.pv-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.pv-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.pv-scroll::-webkit-scrollbar-thumb {
+  background: var(--pv-border-strong);
+  border-radius: 999px;
+}
+.pv-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--pv-text-dim);
+}

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://promptveil.dev/schemas/provider.schema.json",
+  "title": "PromptVeil Provider Catalog",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["id", "name", "vendor", "domains", "enabled", "promptProtection", "fileProtection", "requestConfigs"],
+    "additionalProperties": false,
+    "properties": {
+      "id": { "type": "string", "minLength": 1 },
+      "name": { "type": "string", "minLength": 1 },
+      "vendor": { "type": "string", "minLength": 1 },
+      "category": { "type": "string" },
+      "description": { "type": "string" },
+      "website": { "type": "string", "format": "uri" },
+      "domains": {
+        "type": "array",
+        "minItems": 1,
+        "items": { "type": "string", "minLength": 1 }
+      },
+      "enabled": { "type": "boolean" },
+      "promptProtection": { "type": "boolean" },
+      "fileProtection": { "type": "boolean" },
+      "isCustom": { "type": "boolean" },
+      "requestConfigs": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["name", "urlPattern", "promptPath"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "urlPattern": { "type": "string", "minLength": 1 },
+            "promptPath": { "type": "string", "minLength": 1 },
+            "optional": { "type": "boolean" },
+            "fileUploadSelectors": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

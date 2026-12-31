@@ -1,0 +1,116 @@
+# Shield runtime base config (deploy).
+# Schema: domain.shield.config.schemas.ShieldDefaults.
+# Offline recall/FPR: configs/offline/policy/shield.policy.yml.
+# Cutoffs: configs/runtime/seeds/shield.calibration.yml (thresholds).
+
+schema_version: 3
+
+entity_allowlist:
+  entities:
+  - ACCOUNT_NUMBER
+  - CREDIT_CARD
+  - DATE_TIME
+  - EMAIL_ADDRESS
+  - FR_ID_CARD
+  - FR_NIR
+  - FR_PASSPORT
+  - IBAN_CODE
+  - IP_ADDRESS
+  - LOCATION
+  - PERSON
+  - PHONE_NUMBER
+  - SECRET
+  - UK_NHS
+  - URL
+  - US_BANK_NUMBER
+  - US_ITIN
+  - US_PASSPORT
+
+entity:
+  span:
+    # Privacy Filter wire ids only. Presidio KEEP families stay off this list.
+    entities:
+    - ACCOUNT_NUMBER
+    - DATE_TIME
+    - EMAIL_ADDRESS
+    - IP_ADDRESS
+    - LOCATION
+    - PERSON
+    - PHONE_NUMBER
+    - SECRET
+    - URL
+  debug:
+    detailed: false
+    max_detailed_debug_logs: 20
+
+chunking:
+  # Characters, not tokens. Model-server max_sequence_length must be >= 4×
+  # this value (byte-level BPE worst case).
+  default_chunk_size: 4000
+  default_chunk_overlap: 200
+  min_chunk_size: 100
+  language_detection_sample_size: 2000
+
+regex:
+  max_pattern_length: 1000
+  max_matches_per_pattern: 500
+  match_timeout_seconds: 5.0
+  max_inflight_regex_tasks: 8
+
+json_preprocessing:
+  enabled: true
+  max_block_bytes: 1000000
+  max_nodes: 50000
+  max_depth: 32
+  max_value_chars: 200000
+  max_values: 10000
+
+parallelism:
+  chunk_scan_workers: 4
+  unit_scan_workers: 4
+  chunk_scan_parallel_min_unique_chunks: 3
+  unit_scan_parallel_min_prepared_units: 3
+
+pdf_ocr:
+  image_ocr_min_bytes: 4096
+  image_ocr_min_pixels: 4096
+  ocr_max_workers: 2
+  ocr_parallel_min_jobs: 3
+  ocr_batch_size: 2
+  hybrid_image_ocr_mode: always
+  hybrid_image_ocr_min_text_chars: 1000
+  hybrid_image_ocr_min_text_page_ratio: 0.8
+  hybrid_image_ocr_min_chars_per_text_page: 400
+  scan_parallelism_mode: auto
+
+concurrency:
+  max_inflight_analyses: 4
+  max_cpu_parallel_slots: 6
+  max_concurrent_ocr: 2
+  analysis_slot_wait_seconds: 0.0
+  capacity_lease_wait_seconds: 3600.0
+  capacity_dir: null
+
+pdf_delivery:
+  mode: auto
+  sync_max_bytes: 2097152
+  sync_max_pages: 24
+  sync_max_base64_chars: 6291456
+  async_min_bytes: 8388608
+  async_min_pages: 40
+
+pdf_artifact:
+  mode: inline
+  inline_max_base64: 2097152
+
+resource_limits:
+  max_upload_bytes: 33554432
+  max_pdf_pages: 200
+  max_pdf_text_chars: 5000000
+  max_pdf_image_bytes: 134217728
+  max_image_pixels: 40000000
+  max_xlsx_entries: 10000
+  max_xlsx_uncompressed_bytes: 134217728
+  max_xlsx_compression_ratio: 200.0
+  tesseract_timeout_seconds: 120.0
+  pdf_render_timeout_seconds: 120.0

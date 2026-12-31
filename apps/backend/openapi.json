@@ -1,0 +1,1044 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PromptVeil Shield API",
+    "description": "Open-source stateless AI privacy shield (MIT, no auth).",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/shield/analyze-prompt": {
+      "post": {
+        "tags": [
+          "shield"
+        ],
+        "summary": "Analyze Prompt",
+        "description": "Analyze a text prompt against active policies (or raw ScanProfile).",
+        "operationId": "analyze_prompt_api_v1_shield_analyze_prompt_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PromptShieldRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShieldAnalysisResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/shield/analyze-prompt/stream": {
+      "post": {
+        "tags": [
+          "shield"
+        ],
+        "summary": "Analyze Prompt Stream",
+        "description": "Analyze a text prompt with SSE progress streaming.",
+        "operationId": "analyze_prompt_stream_api_v1_shield_analyze_prompt_stream_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PromptShieldRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/shield/analyze-files": {
+      "post": {
+        "tags": [
+          "shield"
+        ],
+        "summary": "Analyze Files",
+        "description": "Analyze uploaded files (PDF, XLSX, CSV, TXT, images OCR) and return redacted artifacts.",
+        "operationId": "analyze_files_api_v1_shield_analyze_files_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShieldAnalysisResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/shield/analyze-files/stream": {
+      "post": {
+        "tags": [
+          "shield"
+        ],
+        "summary": "Analyze Files Stream",
+        "description": "Analyze uploaded files with SSE progress streaming.",
+        "operationId": "analyze_files_stream_api_v1_shield_analyze_files_stream_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/entities": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "List Entities",
+        "operationId": "list_entities_api_v1_catalog_entities_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "type": "object",
+                  "title": "Response List Entities Api V1 Catalog Entities Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AnalysisSourceOutput": {
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "title": "Source Id"
+          },
+          "source_type": {
+            "type": "string",
+            "title": "Source Type"
+          },
+          "scan_detections": {
+            "items": {
+              "$ref": "#/components/schemas/ScanDetection"
+            },
+            "type": "array",
+            "title": "Scan Detections"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/ShieldMatch"
+            },
+            "type": "array",
+            "title": "Matches"
+          },
+          "overall_risk_score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Overall Risk Score"
+          },
+          "artifacts": {
+            "items": {
+              "$ref": "#/components/schemas/SourceArtifact"
+            },
+            "type": "array",
+            "title": "Artifacts"
+          },
+          "sanitized_prompt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sanitized Prompt"
+          },
+          "redaction_boxes": {
+            "items": {
+              "$ref": "#/components/schemas/ImageRedactionBox"
+            },
+            "type": "array",
+            "title": "Redaction Boxes"
+          },
+          "ocr_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ocr Text"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/JsonObject-Output"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_id",
+          "source_type",
+          "scan_detections",
+          "overall_risk_score"
+        ],
+        "title": "AnalysisSourceOutput",
+        "description": "Normalized output for one analyzed source."
+      },
+      "ArtifactKind": {
+        "type": "string",
+        "enum": [
+          "inline_base64",
+          "reference"
+        ],
+        "title": "ArtifactKind"
+      },
+      "ArtifactRole": {
+        "type": "string",
+        "enum": [
+          "sanitized",
+          "annotated"
+        ],
+        "title": "ArtifactRole"
+      },
+      "EngineCapabilities": {
+        "properties": {
+          "presidio": {
+            "type": "boolean",
+            "title": "Presidio",
+            "default": true
+          },
+          "builtin_detector": {
+            "type": "boolean",
+            "title": "Builtin Detector",
+            "default": true
+          },
+          "spacy_models": {
+            "type": "boolean",
+            "title": "Spacy Models",
+            "default": false
+          },
+          "onnx_inference": {
+            "type": "boolean",
+            "title": "Onnx Inference",
+            "default": false
+          },
+          "onnx_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Onnx Model"
+          },
+          "ocr_available": {
+            "type": "boolean",
+            "title": "Ocr Available",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "EngineCapabilities"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthStatusResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "default": "ok"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version",
+            "default": "0.1.0"
+          },
+          "engine": {
+            "$ref": "#/components/schemas/EngineCapabilities"
+          }
+        },
+        "type": "object",
+        "required": [
+          "engine"
+        ],
+        "title": "HealthStatusResponse"
+      },
+      "ImageRedactionBox": {
+        "properties": {
+          "left": {
+            "type": "integer",
+            "title": "Left"
+          },
+          "top": {
+            "type": "integer",
+            "title": "Top"
+          },
+          "width": {
+            "type": "integer",
+            "title": "Width"
+          },
+          "height": {
+            "type": "integer",
+            "title": "Height"
+          },
+          "entity": {
+            "type": "string",
+            "title": "Entity"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "left",
+          "top",
+          "width",
+          "height",
+          "entity",
+          "score",
+          "text"
+        ],
+        "title": "ImageRedactionBox",
+        "description": "Bounding box in image OCR coordinates."
+      },
+      "JsonObject-Input": {
+        "additionalProperties": {
+          "$ref": "#/components/schemas/JsonValue-Input"
+        },
+        "type": "object"
+      },
+      "JsonObject-Output": {
+        "additionalProperties": {
+          "$ref": "#/components/schemas/JsonValue-Output"
+        },
+        "type": "object"
+      },
+      "JsonScalar": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "JsonValue-Input": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/JsonScalar"
+          },
+          {
+            "items": {
+              "$ref": "#/components/schemas/JsonValue-Input"
+            },
+            "type": "array"
+          },
+          {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue-Input"
+            },
+            "type": "object"
+          }
+        ]
+      },
+      "JsonValue-Output": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/JsonScalar"
+          },
+          {
+            "items": {
+              "$ref": "#/components/schemas/JsonValue-Output"
+            },
+            "type": "array"
+          },
+          {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue-Output"
+            },
+            "type": "object"
+          }
+        ]
+      },
+      "PolicyAction": {
+        "type": "string",
+        "enum": [
+          "allow",
+          "alert",
+          "sanitize",
+          "block"
+        ],
+        "title": "PolicyAction"
+      },
+      "PolicyRule": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "action": {
+            "$ref": "#/components/schemas/PolicyAction",
+            "default": "sanitize"
+          },
+          "severity": {
+            "type": "string",
+            "title": "Severity",
+            "default": "medium"
+          },
+          "data_category": {
+            "type": "string",
+            "title": "Data Category",
+            "default": "pii"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "default": true
+          },
+          "entities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Entities"
+          },
+          "banned_words": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Banned Words"
+          },
+          "regex_patterns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Regex Patterns"
+          },
+          "applied_languages": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applied Languages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "PolicyRule",
+        "description": "Client-provided shield rule evaluated by the stateless backend."
+      },
+      "PromptShieldRequest": {
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "title": "Prompt"
+          },
+          "request_meta": {
+            "$ref": "#/components/schemas/JsonObject-Input"
+          },
+          "policies": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PolicyRule"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policies"
+          },
+          "scan_profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScanProfile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          }
+        },
+        "type": "object",
+        "required": [
+          "prompt"
+        ],
+        "title": "PromptShieldRequest",
+        "description": "Prompt evaluation request accepting either ``policies`` or raw ``scan_profile``."
+      },
+      "ScanDetection": {
+        "properties": {
+          "start": {
+            "type": "integer",
+            "title": "Start"
+          },
+          "end": {
+            "type": "integer",
+            "title": "End"
+          },
+          "entity": {
+            "type": "string",
+            "title": "Entity"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          },
+          "explanation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explanation"
+          },
+          "metadata": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JsonObject-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "entity",
+          "score"
+        ],
+        "title": "ScanDetection",
+        "description": "Represents a detection that was made by the scanner."
+      },
+      "ScanProfile": {
+        "properties": {
+          "entities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Entities"
+          },
+          "banned_words": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Banned Words"
+          },
+          "regex_patterns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Regex Patterns"
+          },
+          "redact_entities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Redact Entities"
+          },
+          "redact_banned_words": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Redact Banned Words"
+          },
+          "redact_regex_patterns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Redact Regex Patterns"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ScanProfile",
+        "description": "AI-native scan request: what to detect and what to redact.\n\nCatalog entity ids are engine labels (same on the wire in and out).\nNon-catalog scanner labels (`BANNED_WORD`, `REGEX_MATCH`) are driven by\n`banned_words` / `regex_patterns`, not by `entities`.\nNo business policy fields (action, severity, policy id). Cutoffs come from\nthe packaged calibration seed; threshold_overrides are internal-only."
+      },
+      "ShieldAnalysisResponse": {
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/PolicyAction",
+            "default": "allow"
+          },
+          "violated_policies": {
+            "items": {
+              "$ref": "#/components/schemas/ViolatedPolicySummary"
+            },
+            "type": "array",
+            "title": "Violated Policies"
+          },
+          "scan_detections": {
+            "items": {
+              "$ref": "#/components/schemas/ScanDetection"
+            },
+            "type": "array",
+            "title": "Scan Detections"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/ShieldMatch"
+            },
+            "type": "array",
+            "title": "Matches"
+          },
+          "overall_risk_score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Overall Risk Score",
+            "default": 0.0
+          },
+          "outputs": {
+            "items": {
+              "$ref": "#/components/schemas/AnalysisSourceOutput"
+            },
+            "type": "array",
+            "title": "Outputs"
+          },
+          "sanitized_prompt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sanitized Prompt"
+          },
+          "redaction_boxes": {
+            "items": {
+              "$ref": "#/components/schemas/ImageRedactionBox"
+            },
+            "type": "array",
+            "title": "Redaction Boxes"
+          },
+          "ocr_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ocr Text"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/JsonObject-Output"
+          },
+          "engine_mode": {
+            "type": "string",
+            "title": "Engine Mode",
+            "default": "presidio"
+          }
+        },
+        "type": "object",
+        "title": "ShieldAnalysisResponse",
+        "description": "Policy-aware shield decision response returned to the extension."
+      },
+      "ShieldMatch": {
+        "properties": {
+          "entity_type": {
+            "type": "string",
+            "title": "Entity Type"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "score": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Score"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          },
+          "recognizer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recognizer"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "detection_pass": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detection Pass"
+          }
+        },
+        "type": "object",
+        "required": [
+          "entity_type",
+          "text",
+          "score"
+        ],
+        "title": "ShieldMatch",
+        "description": "One concrete entity detection with span context for clients."
+      },
+      "SourceArtifact": {
+        "properties": {
+          "artifact_id": {
+            "type": "string",
+            "title": "Artifact Id"
+          },
+          "role": {
+            "$ref": "#/components/schemas/ArtifactRole"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ArtifactKind"
+          },
+          "media_type": {
+            "type": "string",
+            "title": "Media Type"
+          },
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Size Bytes"
+          },
+          "encoding": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Encoding"
+          },
+          "inline_base64": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inline Base64"
+          },
+          "ref": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref"
+          },
+          "metadata": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Metadata"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "artifact_id",
+          "role",
+          "kind",
+          "media_type",
+          "size_bytes"
+        ],
+        "title": "SourceArtifact",
+        "description": "Shield artifact wire contract (enums + XOR transport)."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "ViolatedPolicySummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "action": {
+            "$ref": "#/components/schemas/PolicyAction"
+          },
+          "severity": {
+            "type": "string",
+            "title": "Severity"
+          },
+          "data_category": {
+            "type": "string",
+            "title": "Data Category"
+          },
+          "match_count": {
+            "type": "integer",
+            "title": "Match Count",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "action",
+          "severity",
+          "data_category"
+        ],
+        "title": "ViolatedPolicySummary"
+      }
+    }
+  }
+}
