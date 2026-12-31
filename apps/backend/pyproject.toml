@@ -14,7 +14,7 @@ dependencies = [
   "charset-normalizer==3.5.1",
   "defusedxml==0.7.1",
   "fastapi==0.141.1",
-  "gunicorn==26.2.0",
+  "gunicorn==27.0.1",
   "httpx==0.28.1",
   "langid>=1.1.6",
   "nltk==3.10.3",
