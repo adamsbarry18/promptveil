@@ -12,6 +12,8 @@ Cross-browser extension (Chrome MV3, Edge MV3, Firefox) built with **WXT**, **Vu
 
 ## Development
 
+Prerequisites: Node.js >= 24 and npm >= 11.
+
 ```bash
 npm install
 npm run dev          # Chrome

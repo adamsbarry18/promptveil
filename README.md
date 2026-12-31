@@ -30,6 +30,8 @@ promptveil/
 
 ### 1. Browser Extension Only (Local Mode)
 
+Requires Node.js >= 24 and npm >= 11.
+
 ```bash
 cd apps/extension
 npm install
