@@ -90,7 +90,7 @@ _BUILTIN_SPAN_RULES: Final[tuple[_RuleSpec, ...]] = (
     _RuleSpec(
         "PHONE_NUMBER",
         re.compile(
-            r"(?:\+33|0033)\s?[1-9](?:[\s.-]?\d{2}){4}\b"
+            r"(?:\+33|0033)[\s.-]?(?:\(0\)|0)?[\s.-]?[1-9](?:[\s.-]?\d{2}){4}\b"
             r"|\b0[1-9](?:[\s.-]?\d{2}){4}\b"
             r"|\+\d{1,3}[\s.-]?\(?\d{1,4}\)?(?:[\s.-]?\d{2,4}){2,4}\b"
         ),
@@ -161,7 +161,7 @@ _BUILTIN_SPAN_RULES: Final[tuple[_RuleSpec, ...]] = (
     _RuleSpec(
         "LOCATION",
         re.compile(
-            r"\b\d{1,4}(?:\s?(?:bis|ter|[A-Z]))?\s+"
+            r"\b\d{1,4}(?:\s?(?:bis|ter|[A-Z]))?,?\s+"
             r"(?:rue|avenue|av\.|boulevard|bd\.|all[eé]e|impasse|place|quai|chemin|route"
             r"|street|st\.|ave\.|road|rd\.|lane|ln\.|drive|dr\.|blvd\.)\s+"
             r"[A-Za-zÀ-ÖØ-öø-ÿ0-9' -]{2,50}"

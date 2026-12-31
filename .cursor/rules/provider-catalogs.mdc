@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Provider Rules & Policy Presets
 
-- **SSOT**: `packages/provider-rules/providers.json` and `packages/provider-rules/policy-presets.json` are the only editable copies. Files under `apps/extension/src/data/` are synced outputs — never edit them directly.
+- **SSOT**: `packages/provider-rules/providers.json` and `packages/provider-rules/policy-presets.json` are the only editable copies. Files under `apps/extension/src/data/` are synced outputs - never edit them directly.
 - **Schema compliance**: Every entry must satisfy `packages/provider-rules/schema/*.schema.json`.
 - **Supported `promptPath` syntax**: Simple keys (`prompt`), nested paths with numeric object keys (`0.json.content[0].text`), and negative array indices (`messages[-1].content.parts`).
 - **Privacy**: Never commit personal auth tokens, session IDs, or private URLs.

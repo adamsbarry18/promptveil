@@ -61,8 +61,8 @@ export default defineConfig({
       ...(isFirefox && {
         browser_specific_settings: {
           gecko: {
-            id: 'promptveil@promptveil.dev',
-            strict_min_version: '121.0',
+            id: process.env.FIREFOX_GECKO_ID || 'promptveil@promptveil.dev',
+            strict_min_version: '128.0',
           },
         },
       }),

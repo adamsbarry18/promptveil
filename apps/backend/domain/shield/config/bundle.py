@@ -145,7 +145,7 @@ def compose_shield_config(
 ) -> ShieldConfigBundle:
     """Compose defaults + mandatory calibration into an effective view (no process cache).
 
-    Online boot reads intentions from ``calibration.policy_snapshot`` only —
+    Online boot reads intentions from ``calibration.policy_snapshot`` only -
     the offline policy YAML is not loaded on the online path. Threshold
     coverage is the allowlist (fail closed if any allowlisted entity lacks a
     threshold).
@@ -213,7 +213,7 @@ def recompose_shield_runtime(
     """Drop document caches, reload promoted calibration, and swap the process bundle.
 
     Prefer this after promote over :func:`clear_shield_runtime` so the serving
-    process never observes a missing bundle. Does not resize concurrency pools —
+    process never observes a missing bundle. Does not resize concurrency pools -
     restart when ``reload_policy`` marks keys as ``restart_required``.
 
     When called from the config hub after promote, pass
@@ -251,7 +251,7 @@ def ensure_shield_runtime(defaults_path: Path | None = None) -> ShieldConfigBund
 def clear_shield_runtime() -> None:
     """Drop process bundle + related caches (tests only).
 
-    Does **not** resize concurrency or regex pools — restart the process to apply
+    Does **not** resize concurrency or regex pools - restart the process to apply
     new concurrency limits after a config change. Production promote paths should
     call :func:`recompose_shield_runtime` instead.
     """

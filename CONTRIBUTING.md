@@ -10,10 +10,8 @@ Prerequisites:
 - Optional: Docker Desktop & Tesseract OCR (`eng` + `fra`)
 
 ```bash
-make setup
-make test
-make lint
-make validate-rules
+make          # one-command bootstrap (.env, deps, sync, pv-* shortcuts)
+make check    # validate catalogs, agents, lint, security, and tests
 ```
 
 ## Adding a New AI Provider

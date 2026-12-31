@@ -15,7 +15,7 @@ class TaskSpec[T: BaseModel]:
     """Per-task contract for a mandatory promoted artifact.
 
     Domain modules supply models + gate functions. Resolve / promote write paths
-    are generated from this spec — no per-task path façades.
+    are generated from this spec - no per-task path façades.
     """
 
     name: TaskName | str

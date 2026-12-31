@@ -4,52 +4,298 @@ on:
   push:
     branches: [main, dev]
   pull_request:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  validate-rules:
+  changes:
+    name: Detect changed areas
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+      extension: ${{ steps.filter.outputs.extension }}
+      docker: ${{ steps.filter.outputs.docker }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Compute affected services
+        id: filter
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          BASE_REF: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+
+          run_all() {
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+            echo "extension=true" >> "$GITHUB_OUTPUT"
+            echo "docker=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          }
+
+          if [[ "${EVENT_NAME}" == "workflow_dispatch" ]]; then
+            run_all
+          fi
+
+          if [[ "${EVENT_NAME}" == "push" && "${REF}" == "refs/heads/main" ]]; then
+            run_all
+          fi
+
+          if [[ "${EVENT_NAME}" == "pull_request" ]]; then
+            base_sha="${BASE_REF}"
+          else
+            base_sha="${BEFORE_SHA}"
+          fi
+
+          if [[ -z "${base_sha}" || "${base_sha}" =~ ^0+$ ]] || ! git cat-file -e "${base_sha}^{commit}" 2>/dev/null; then
+            run_all
+          fi
+
+          changed="$(git diff --name-only "${base_sha}" "${HEAD_SHA}")"
+          echo "Changed files:"
+          echo "${changed}"
+
+          backend="false"
+          extension="false"
+          docker="false"
+
+          while IFS= read -r file; do
+            [[ -z "${file}" ]] && continue
+            case "${file}" in
+              .github/workflows/ci.yml)
+                backend="true"
+                extension="true"
+                docker="true"
+                ;;
+              docker-compose*.yml)
+                backend="true"
+                extension="true"
+                docker="true"
+                ;;
+              packages/provider-rules/*)
+                backend="true"
+                extension="true"
+                ;;
+              apps/backend/*)
+                backend="true"
+                docker="true"
+                ;;
+              apps/extension/*)
+                extension="true"
+                ;;
+            esac
+          done <<< "${changed}"
+
+          echo "backend=${backend}" >> "$GITHUB_OUTPUT"
+          echo "extension=${extension}" >> "$GITHUB_OUTPUT"
+          echo "docker=${docker}" >> "$GITHUB_OUTPUT"
+          echo "Selected -> backend=${backend}, extension=${extension}, docker=${docker}"
+
+  validate:
+    name: Validate catalogs, agents & compose
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
-      - run: python3 scripts/validate_rules.py
-      - run: python3 scripts/sync_provider_rules.py --check
-      - run: python3 scripts/sync_agent_skills.py --check
+
+      - name: Validate provider rules and sync
+        run: |
+          python3 scripts/validate_rules.py
+          python3 scripts/sync_provider_rules.py --check
+
+      - name: Validate AGENTS.md, skills, and Cursor configs
+        run: python3 scripts/sync_agent_skills.py --check
+
+      - name: Validate Docker Compose configs
+        run: |
+          docker compose config --quiet
+          ENABLE_ONNX=true docker compose config --quiet
 
   backend:
+    name: Backend checks (FastAPI)
+    needs: [changes]
+    if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: apps/backend
     steps:
-      - uses: actions/checkout@v6
-      - name: Install system libs
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libmagic1 poppler-utils
-      - uses: astral-sh/setup-uv@v7
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install system libs (libmagic, poppler, tesseract)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libmagic1 \
+            poppler-utils \
+            tesseract-ocr \
+            tesseract-ocr-eng \
+            tesseract-ocr-fra
+
+      - name: Setup uv & Python 3.12
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
         with:
           python-version: "3.12"
-      - run: uv sync --group dev
-      - run: uv run ruff check api core domain/shield/engines tests
-      - run: uv run mypy api core domain/shield/engines
-      - run: uv run pytest
+          enable-cache: true
+          cache-dependency-glob: apps/backend/pyproject.toml
+
+      - name: Install dependencies
+        run: uv sync --group dev
+
+      - name: Lint (ruff)
+        run: uv run ruff check api core domain/shield/engines tests
+
+      - name: Typecheck (mypy)
+        run: uv run mypy api core domain/shield/engines
+
+      - name: Security scan (bandit)
+        run: uv run bandit -c pyproject.toml -r api core domain/shield/engines -ll
+
+      - name: Tests (pytest)
+        run: uv run pytest -v
+
+      - name: Verify OpenAPI schema is up to date
+        run: |
+          uv run python scripts/export_openapi.py
+          git diff --exit-code openapi.json
 
   extension:
+    name: Extension checks (WXT / Vue 3)
+    needs: [changes]
+    if: needs.changes.outputs.extension == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: apps/extension
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
-          node-version: "24"
+          node-version: "24.x"
           cache: npm
           cache-dependency-path: apps/extension/package-lock.json
-      - run: npm install
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build:chrome
-      - run: npm run build:edge
-      - run: npm run build:firefox
+
+      - name: Assert Node >= 24 and npm >= 11
+        run: |
+          node -e 'const [maj] = process.versions.node.split(".").map(Number); if (maj < 24) throw new Error(`Expected Node >=24, got ${process.versions.node}`);'
+          npm_major="$(npm -v | cut -d. -f1)"
+          if [[ "${npm_major}" -lt 11 ]]; then
+            echo "Expected npm >=11, got $(npm -v)"
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm ci --audit=false --fund=false
+
+      - name: Lint (eslint)
+        run: npm run lint
+
+      - name: Typecheck (vue-tsc)
+        run: npm run typecheck
+
+      - name: Unit tests (vitest)
+        run: npm test
+
+      - name: Build multi-browser bundles
+        run: |
+          npm run build:chrome
+          npm run build:edge
+          npm run build:firefox
+
+      - name: Verify built manifests (minimal permissions, no update_url)
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          allowed_perms = {"storage", "tabs", "scripting", "alarms"}
+          manifests = [
+              Path(".output/chrome-mv3/manifest.json"),
+              Path(".output/edge-mv3/manifest.json"),
+              Path(".output/firefox-mv2/manifest.json"),
+          ]
+          for path in manifests:
+              data = json.loads(path.read_text(encoding="utf-8"))
+              if "update_url" in data:
+                  raise SystemExit(f"{path}: unexpected update_url in store bundle")
+              perms = set(data.get("permissions", []))
+              # Firefox MV2 places host match patterns in permissions.
+              non_host_perms = {p for p in perms if not p.startswith(("http://", "https://"))}
+              extra = non_host_perms - allowed_perms
+              if extra:
+                  raise SystemExit(f"{path}: unexpected permissions: {sorted(extra)}")
+          print("OK: all built manifests enforce minimal permissions and omit update_url.")
+          PY
+
+  docker:
+    name: Docker build check (backend)
+    needs: [changes]
+    if: needs.changes.outputs.docker == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e # v4.3.0
+
+      - name: Build backend image (no push)
+        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
+        with:
+          context: ./apps/backend
+          push: false
+          cache-from: type=gha,scope=backend
+          cache-to: ${{ github.event_name == 'push' && 'type=gha,mode=max,scope=backend' || '' }}
+
+  ci-gate:
+    name: CI Gate
+    needs: [validate, backend, extension, docker]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check job results
+        shell: bash
+        env:
+          VALIDATE_RESULT: ${{ needs.validate.result }}
+          BACKEND_RESULT: ${{ needs.backend.result }}
+          EXTENSION_RESULT: ${{ needs.extension.result }}
+          DOCKER_RESULT: ${{ needs.docker.result }}
+        run: |
+          set -euo pipefail
+          echo "validate=${VALIDATE_RESULT} backend=${BACKEND_RESULT} extension=${EXTENSION_RESULT} docker=${DOCKER_RESULT}"
+          for pair in \
+            "validate:${VALIDATE_RESULT}" \
+            "backend:${BACKEND_RESULT}" \
+            "extension:${EXTENSION_RESULT}" \
+            "docker:${DOCKER_RESULT}"; do
+            job="${pair%%:*}"
+            res="${pair#*:}"
+            if [[ "${res}" != "success" && "${res}" != "skipped" ]]; then
+              echo "::error::Job '${job}' ended with status '${res}'"
+              exit 1
+            fi
+          done
+          echo "CI Gate passed."

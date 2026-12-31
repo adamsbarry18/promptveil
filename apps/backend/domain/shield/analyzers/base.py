@@ -25,7 +25,7 @@ class HasSourceText(Protocol):
     When present, callers can slice the original span out of ``source_text``
     using ``ScanDetection.start``/``end`` to populate ``ShieldMatch.text``.
     Result types whose offsets are page-local (PDF) or cell-local (XLSX)
-    must NOT implement this protocol — their offsets are not addressable via
+    must NOT implement this protocol - their offsets are not addressable via
     a single string.
     """
 

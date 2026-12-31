@@ -14,11 +14,11 @@ Shared boundary rules for plan authors, `@phase-implementer`, and `@phase-review
 
 ## Rules When Implementing or Reviewing
 
-1. **Name for durability** — Use names that remain meaningful after the plan closes.
-2. **Docs describe current state** — Never embed phase chronology or PR narratives in durable docs.
-3. **Tests assert contracts** — Assert behavior and edge cases, never ticket IDs.
-4. **No silent drift** — Update SSOT files (`packages/provider-rules/`, `.agents/skills/`, `openapi.json`) via their scripts rather than editing generated targets.
-5. **Do not weaken bars** — Never relax privacy rules, manifest permissions, regex timeouts, or detection assertions to turn a failing check green.
+1. **Name for durability** - Use names that remain meaningful after the plan closes.
+2. **Docs describe current state** - Never embed phase chronology or PR narratives in durable docs.
+3. **Tests assert contracts** - Assert behavior and edge cases, never ticket IDs.
+4. **No silent drift** - Update SSOT files (`packages/provider-rules/`, `.agents/skills/`, `openapi.json`) via their scripts rather than editing generated targets.
+5. **Do not weaken bars** - Never relax privacy rules, manifest permissions, regex timeouts, or detection assertions to turn a failing check green.
 
 ## Blocking Reviewer Signal (`Request changes`)
 

@@ -17,6 +17,7 @@ from domain.shield.artifacts import (
 )
 from domain.shield.artifacts.pdf_transport import deliver_annotated_pdf
 from domain.shield.core.models import ScanProfile
+from domain.shield.sources.docx_file_source import analyze_docx_with_shield
 from domain.shield.sources.image_file_source import analyze_image_file_with_shield
 from domain.shield.sources.pdf_file_source import analyze_pdf_with_shield
 from domain.shield.sources.text_file_source import analyze_text_file_with_shield
@@ -269,8 +270,55 @@ class TextFileAnalyzer:
         )
 
 
+@dataclass(frozen=True)
+class DocxFileAnalyzer:
+    file_kind: str = "docx"
+
+    def analyze(
+        self,
+        *,
+        file_bytes: bytes,
+        profile: ScanProfile,
+        source_id: str,
+        text_unit_progress_callback: Callable[[TextUnitProgressUpdate], None] | None = None,
+    ) -> FileAnalysisResult:
+        _ = source_id
+        return _call_with_optional_text_unit_progress_callback(
+            analyze_docx_with_shield,
+            profile=profile,
+            docx_bytes=file_bytes,
+            text_unit_progress_callback=text_unit_progress_callback,
+        )
+
+    def to_output_payload(
+        self,
+        *,
+        source_id: str,
+        analysis_result: Any,
+        profile: ScanProfile,
+    ) -> dict[str, object]:
+        artifact = build_inline_artifact(
+            artifact_id=f"{source_id}:sanitized",
+            role=ArtifactRole.SANITIZED,
+            media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            filename=source_id,
+            data=analysis_result.sanitized_docx_bytes,
+        )
+        source_text_by_id = getattr(analysis_result, "source_text_by_id", None) or {}
+        document_char_count = sum(len(text or "") for text in source_text_by_id.values())
+        return build_source_output_payload(
+            source_id=source_id,
+            source_type=self.file_kind,
+            analysis_result=analysis_result,
+            profile=profile,
+            artifacts=[artifact],
+            extra={"metadata": {"document_char_count": document_char_count}},
+        )
+
+
 def register_builtin_analyzers(registry: AnalyzerRegistry) -> None:
     registry.register(file_kind="pdf", analyzer=PdfFileAnalyzer(), replace=True)
     registry.register(file_kind="xlsx", analyzer=XlsxFileAnalyzer(), replace=True)
+    registry.register(file_kind="docx", analyzer=DocxFileAnalyzer(), replace=True)
     registry.register(file_kind="image", analyzer=ImageFileAnalyzer(), replace=True)
     registry.register(file_kind="text", analyzer=TextFileAnalyzer(), replace=True)

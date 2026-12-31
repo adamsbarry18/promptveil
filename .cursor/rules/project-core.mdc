@@ -6,7 +6,7 @@ alwaysApply: true
 # PromptVeil Core Guardrails
 
 - **Product scope**: Open-source (MIT), local-first, stateless AI privacy shield (`apps/backend` FastAPI + `apps/extension` WXT/Vue 3 + `packages/provider-rules`).
-- **Hard boundaries**: No SaaS, no authentication, no database, no web dashboard — all configuration lives in the 4-tab extension popup.
+- **Hard boundaries**: No SaaS, no authentication, no database, no web dashboard - all configuration lives in the 4-tab extension popup.
 - **Privacy by default**: Never log or persist raw prompts, file contents, original filenames, or matched secret values. History stores metadata only.
 - **Canonical naming**: Brand `PromptVeil`, domain `shield` (`/api/v1/shield/*`, `domain/shield/`, `ShieldAnalysisResponse`, FR UI `Bouclier`).
 - **SSOT enforcement**:

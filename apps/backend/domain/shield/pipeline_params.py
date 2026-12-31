@@ -2,7 +2,7 @@
 
 Semantic SSOT for pipeline YAML parameters (Field descriptions). Values live
 in ``configs/offline/examples/*.yaml``. Policy gates live in
-``DetectionIntentions`` / ``shield.policy.yml`` — never here.
+``DetectionIntentions`` / ``shield.policy.yml`` - never here.
 
 Pipelines keep flat kwargs for ZenML YAML binding and validate through these
 models at entry.
@@ -26,7 +26,7 @@ _FROZEN = ConfigDict(frozen=True, extra="forbid")
 
 
 class ShieldPrepareParams(BaseModel):
-    """Run knobs for ``shield_corpus_prepare`` — corpus/compute only."""
+    """Run knobs for ``shield_corpus_prepare`` - corpus/compute only."""
 
     model_config = _FROZEN
 
@@ -92,7 +92,7 @@ class ShieldPrepareParams(BaseModel):
 
 
 class ShieldTuneParams(BaseModel):
-    """Run knobs for ``shield_threshold_tuning`` — corpus/compute only.
+    """Run knobs for ``shield_threshold_tuning`` - corpus/compute only.
 
     Never put promote gates here (``min_holdout_*``, ``default_target_recall``, …).
     """
@@ -165,7 +165,7 @@ class ShieldTuneParams(BaseModel):
 class ShieldEvalParams(BaseModel):
     """Run knobs for ``shield_evaluation`` / ``shield_evaluation_compare``.
 
-    Case filters and compute only — never ``min_holdout_*`` promote floors.
+    Case filters and compute only - never ``min_holdout_*`` promote floors.
     """
 
     model_config = _FROZEN

@@ -6,10 +6,10 @@
         <div class="flex items-center gap-2.5 min-w-0">
           <div
             class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-            :class="matchedProvider?.enabled ? 'bg-[var(--pv-allow-soft)] text-[var(--pv-allow)]' : 'bg-[var(--pv-surface-elevated)] text-[var(--pv-text-dim)]'"
+            :class="siteIconWrapClass"
           >
-            <ShieldCheckIcon v-if="matchedProvider?.enabled" class="h-5 w-5" />
-            <GlobeIcon v-else class="h-5 w-5" />
+            <ShieldCheckIcon v-if="matchedProvider?.enabled && !paused" class="h-5 w-5" />
+            <ShieldOffIcon v-else class="h-5 w-5" />
           </div>
           <div class="min-w-0">
             <p class="truncate text-sm font-semibold text-[var(--pv-text-strong)]">
@@ -21,7 +21,7 @@
           </div>
         </div>
 
-        <PvBadge :tone="siteBadgeTone">
+        <PvBadge :tone="siteBadgeTone" class="shrink-0 whitespace-nowrap">
           {{ siteBadgeLabel }}
         </PvBadge>
       </div>
@@ -30,10 +30,15 @@
         {{ t('shield.notAiDescription') }}
       </p>
 
-      <div v-else class="mt-2.5 flex items-center gap-2 border-t border-[var(--pv-border)] pt-2.5 text-[11px]">
+      <div
+        v-else
+        class="mt-2.5 flex items-center gap-2 border-t border-[var(--pv-border)] pt-2.5 text-[11px]"
+      >
         <span
           class="inline-flex items-center gap-1"
-          :class="matchedProvider.promptProtection ? 'text-[var(--pv-allow)]' : 'text-[var(--pv-text-dim)]'"
+          :class="
+            matchedProvider.promptProtection ? 'text-[var(--pv-allow)]' : 'text-[var(--pv-text-dim)]'
+          "
         >
           <span class="h-1.5 w-1.5 rounded-full bg-current" />
           {{ t('shield.promptsActive') }}
@@ -41,10 +46,10 @@
         <span class="text-[var(--pv-border-strong)]">·</span>
         <span
           class="inline-flex items-center gap-1"
-          :class="matchedProvider.fileProtection ? 'text-[var(--pv-allow)]' : 'text-[var(--pv-text-dim)]'"
+          :class="filesIndicatorActive ? 'text-[var(--pv-allow)]' : 'text-[var(--pv-text-dim)]'"
         >
           <span class="h-1.5 w-1.5 rounded-full bg-current" />
-          {{ t('shield.filesActive') }}
+          {{ filesIndicatorLabel }}
         </span>
       </div>
     </PvCard>
@@ -95,22 +100,42 @@
       </p>
       <div class="grid grid-cols-3 gap-2">
         <PvCard class="text-center !p-2.5">
-          <p class="font-mono text-lg font-bold text-[var(--pv-text-strong)] tabular-nums">{{ stats.scanned }}</p>
+          <p class="font-mono text-lg font-bold text-[var(--pv-text-strong)] tabular-nums">
+            {{ stats.scanned }}
+          </p>
           <p class="text-[10px] font-medium text-[var(--pv-text-muted)]">{{ t('shield.scanned') }}</p>
         </PvCard>
         <PvCard class="text-center !p-2.5">
-          <p class="font-mono text-lg font-bold text-[var(--pv-sanitize)] tabular-nums">{{ stats.sanitized }}</p>
+          <p class="font-mono text-lg font-bold text-[var(--pv-sanitize)] tabular-nums">
+            {{ stats.sanitized }}
+          </p>
           <p class="text-[10px] font-medium text-[var(--pv-text-muted)]">{{ t('shield.sanitized') }}</p>
         </PvCard>
         <PvCard class="text-center !p-2.5">
-          <p class="font-mono text-lg font-bold text-[var(--pv-block)] tabular-nums">{{ stats.blocked }}</p>
+          <p class="font-mono text-lg font-bold text-[var(--pv-block)] tabular-nums">
+            {{ stats.blocked }}
+          </p>
           <p class="text-[10px] font-medium text-[var(--pv-text-muted)]">{{ t('shield.blocked') }}</p>
         </PvCard>
       </div>
     </div>
 
-    <!-- FastAPI Engine Status -->
-    <PvCard class="!p-2.5">
+    <!-- Engine / Server Status -->
+    <PvCard v-if="settings.engineMode === 'local'" class="!p-2.5">
+      <div class="flex items-start gap-2.5">
+        <ShieldCheckIcon class="mt-0.5 h-4 w-4 shrink-0 text-[var(--pv-primary)]" />
+        <div class="min-w-0">
+          <p class="text-xs font-semibold text-[var(--pv-text-strong)]">
+            {{ t('shield.localModeTitle') }}
+          </p>
+          <p class="mt-0.5 text-[10px] leading-relaxed text-[var(--pv-text-muted)]">
+            {{ t('shield.localModeDesc') }}
+          </p>
+        </div>
+      </div>
+    </PvCard>
+
+    <PvCard v-else class="!p-2.5">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
           <ServerIcon
@@ -118,29 +143,44 @@
             :class="health?.reachable ? 'text-[var(--pv-allow)]' : 'text-[var(--pv-text-dim)]'"
           />
           <div class="min-w-0">
-            <p class="text-xs font-semibold text-[var(--pv-text-strong)]">{{ t('shield.engineStatus') }}</p>
-            <p class="truncate text-[10px] text-[var(--pv-text-muted)] font-mono">{{ settings.backendUrl }}</p>
+            <p class="text-xs font-semibold text-[var(--pv-text-strong)]">
+              {{ t('shield.engineStatus') }}
+            </p>
+            <p class="truncate text-[10px] text-[var(--pv-text-muted)] font-mono">
+              {{ settings.backendUrl }}
+            </p>
           </div>
         </div>
 
-        <PvButton variant="secondary" size="xs" :disabled="checkingHealth" @click="emit('refreshHealth')">
+        <PvButton
+          variant="secondary"
+          size="xs"
+          :disabled="checkingHealth"
+          @click="emit('refreshHealth')"
+        >
           <RefreshCwIcon class="h-3 w-3" :class="checkingHealth ? 'animate-spin' : ''" />
           <span>{{ t('shield.checkNow') }}</span>
         </PvButton>
       </div>
 
-      <div v-if="health?.reachable && health.engine" class="mt-2 flex flex-wrap gap-1.5 border-t border-[var(--pv-border)] pt-2">
-        <PvBadge tone="allow">Presidio</PvBadge>
-        <PvBadge :tone="health.engine.onnx_inference ? 'accent' : 'neutral'">
-          ONNX {{ health.engine.onnx_inference ? 'ON' : 'OFF' }}
-        </PvBadge>
-        <PvBadge :tone="health.engine.ocr_available ? 'primary' : 'neutral'">
-          OCR {{ health.engine.ocr_available ? 'ON' : 'OFF' }}
-        </PvBadge>
-        <PvBadge v-if="health.latencyMs !== undefined" tone="neutral">{{ health.latencyMs }}ms</PvBadge>
+      <div
+        v-if="health?.reachable"
+        class="mt-2 flex flex-wrap gap-1.5 border-t border-[var(--pv-border)] pt-2"
+      >
+        <PvBadge tone="allow">{{ t('status.connected') }}</PvBadge>
+        <PvBadge v-if="health.latencyMs !== undefined" tone="neutral">{{ health.latencyMs }} ms</PvBadge>
+        <PvBadge tone="primary">{{ t('shield.capDocuments') }}</PvBadge>
+        <PvBadge v-if="health.engine?.ocr_available" tone="primary">{{ t('shield.capOcr') }}</PvBadge>
+        <PvBadge v-if="health.engine?.onnx_inference" tone="accent">{{
+          t('shield.capContextAi')
+        }}</PvBadge>
       </div>
       <p v-else class="mt-1.5 text-[10px] text-[var(--pv-text-muted)]">
-        {{ t('shield.filesBackendNote') }}
+        {{
+          settings.engineMode === 'hybrid'
+            ? t('shield.serverOfflineHybridNote')
+            : t('shield.serverOfflineOnlyNote')
+        }}
       </p>
     </PvCard>
   </div>
@@ -149,13 +189,13 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import {
-  GlobeIcon,
   PauseIcon,
   PlayIcon,
   RefreshCwIcon,
   ServerIcon,
   ShieldBanIcon,
   ShieldCheckIcon,
+  ShieldOffIcon,
   SlidersHorizontalIcon,
   SparklesIcon,
 } from 'lucide-vue-next';
@@ -185,17 +225,38 @@ const emit = defineEmits<{
 
 const paused = computed(() => isPaused(props.settings));
 
-const siteBadgeTone = computed<'allow' | 'alert' | 'neutral'>(() => {
-  if (paused.value) return 'alert';
-  if (props.matchedProvider?.enabled) return 'allow';
-  return 'neutral';
+const siteIconWrapClass = computed(() => {
+  if (!paused.value && props.matchedProvider?.enabled) {
+    return 'bg-[var(--pv-allow-soft)] text-[var(--pv-allow)]';
+  }
+  return 'bg-[var(--pv-alert-soft)] text-[var(--pv-alert)]';
+});
+
+const siteBadgeTone = computed<'allow' | 'alert'>(() => {
+  if (!paused.value && props.matchedProvider?.enabled) return 'allow';
+  return 'alert';
 });
 
 const siteBadgeLabel = computed(() => {
   if (paused.value) return t('status.paused');
   if (props.matchedProvider?.enabled) return t('status.protected');
   if (props.matchedProvider && !props.matchedProvider.enabled) return t('status.disabled');
-  return '—';
+  return t('status.notProtected');
+});
+
+const filesIndicatorActive = computed(() =>
+  Boolean(
+    props.matchedProvider?.fileProtection &&
+    props.settings.engineMode !== 'local' &&
+    props.health?.reachable,
+  ),
+);
+
+const filesIndicatorLabel = computed(() => {
+  if (!props.matchedProvider?.fileProtection) return t('shield.filesActive');
+  if (props.settings.engineMode === 'local') return t('shield.filesServerRequired');
+  if (!props.health?.reachable) return t('shield.filesServerOffline');
+  return t('shield.filesActive');
 });
 
 const modeOptions = computed(() => [

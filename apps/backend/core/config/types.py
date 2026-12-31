@@ -6,7 +6,7 @@ from enum import StrEnum
 
 
 class DocumentType(StrEnum):
-    """Canonical schema_version keys — must match CURRENT_SCHEMA_VERSION."""
+    """Canonical schema_version keys - must match CURRENT_SCHEMA_VERSION."""
 
     SHIELD_DEFAULTS = "shield_defaults"
     SHIELD_CALIBRATION = "shield_calibration"

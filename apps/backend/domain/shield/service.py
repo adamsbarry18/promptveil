@@ -646,7 +646,7 @@ def _build_source_text_unit_progress_callback(
         )
         if safe_total_sources > 1:
             source_progress_detail = (
-                f"Source {safe_source_index} of {safe_total_sources} — {unit_count_phrase}"
+                f"Source {safe_source_index} of {safe_total_sources} - {unit_count_phrase}"
             )
         else:
             source_progress_detail = unit_count_phrase

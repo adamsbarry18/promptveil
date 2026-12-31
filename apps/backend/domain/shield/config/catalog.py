@@ -1,4 +1,4 @@
-"""EntityRegistry — SSOT loaded from the contract entity catalog."""
+"""EntityRegistry - SSOT loaded from the contract entity catalog."""
 
 from __future__ import annotations
 

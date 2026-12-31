@@ -4,7 +4,7 @@ Active multi-agent plans live at `.cursor/phased-plans/<feature>.md` and are **g
 
 - Author a plan using the `phased-multi-agent-plan` skill (`.agents/skills/phased-multi-agent-plan/SKILL.md`).
 - Canonical skeleton: `.agents/skills/phased-multi-agent-plan/references/plan-template.md`.
-- Keep working phase IDs and process notes here — never inside `apps/`, `packages/`, or `docs/`.
+- Keep working phase IDs and process notes here - never inside `apps/`, `packages/`, or `docs/`.
 
 ## Running a Phase
 

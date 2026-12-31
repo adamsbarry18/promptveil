@@ -1,0 +1,268 @@
+name: "Publish PromptVeil Extension to Stores"
+description: "Downloads release ZIPs, verifies SHA-256 checksums, and submits to Chrome Web Store, Microsoft Edge Add-ons, and/or Firefox AMO via `wxt submit`."
+
+inputs:
+  release_tag:
+    description: "Release tag to submit (e.g. v1.0.1)"
+    required: true
+  publish_chrome:
+    description: "Submit to Chrome Web Store"
+    required: false
+    default: "false"
+  publish_edge:
+    description: "Submit to Microsoft Edge Add-ons (API v1.1)"
+    required: false
+    default: "false"
+  publish_firefox:
+    description: "Submit to Firefox AMO"
+    required: false
+    default: "false"
+  dry_run:
+    description: "Validate credentials and packages without uploading"
+    required: false
+    default: "true"
+
+  chrome_extension_id:
+    description: "Chrome Web Store extension ID"
+    required: false
+  chrome_publisher_id:
+    description: "Chrome Web Store publisher ID (cancels pending review before replacement)"
+    required: false
+  chrome_client_id:
+    description: "Chrome Web Store OAuth client ID"
+    required: false
+  chrome_client_secret:
+    description: "Chrome Web Store OAuth client secret"
+    required: false
+  chrome_refresh_token:
+    description: "Chrome Web Store OAuth refresh token"
+    required: false
+
+  edge_product_id:
+    description: "Microsoft Edge Add-ons product ID"
+    required: false
+  edge_client_id:
+    description: "Microsoft Edge Add-ons API v1.1 client ID"
+    required: false
+  edge_api_key:
+    description: "Microsoft Edge Add-ons API v1.1 API key"
+    required: false
+
+  firefox_addon_id:
+    description: "Firefox AMO add-on slug or ID"
+    required: false
+  firefox_jwt_issuer:
+    description: "Firefox AMO JWT issuer"
+    required: false
+  firefox_jwt_secret:
+    description: "Firefox AMO JWT secret"
+    required: false
+
+runs:
+  using: "composite"
+  steps:
+    - name: Validate store selection
+      shell: bash
+      env:
+        PUBLISH_CHROME: ${{ inputs.publish_chrome }}
+        PUBLISH_EDGE: ${{ inputs.publish_edge }}
+        PUBLISH_FIREFOX: ${{ inputs.publish_firefox }}
+      run: |
+        set -euo pipefail
+        if [[ "${PUBLISH_CHROME}" != "true" && "${PUBLISH_EDGE}" != "true" && "${PUBLISH_FIREFOX}" != "true" ]]; then
+          echo "::error::At least one of publish_chrome, publish_edge, or publish_firefox must be true."
+          exit 1
+        fi
+
+    - name: Setup Node.js 24
+      uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      with:
+        node-version: "24.x"
+        cache: npm
+        cache-dependency-path: apps/extension/package-lock.json
+
+    - name: Install extension dependencies
+      shell: bash
+      working-directory: apps/extension
+      run: npm ci --audit=false --fund=false
+
+    - name: Resolve release tag
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RELEASE_TAG_INPUT: ${{ inputs.release_tag }}
+      run: |
+        set -euo pipefail
+        trimmed="$(echo "${RELEASE_TAG_INPUT}" | xargs)"
+        tag="v${trimmed#v}"
+        if ! gh release view "${tag}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+          echo "::error::Release not found for tag ${tag}."
+          exit 1
+        fi
+        echo "RESOLVED_RELEASE_TAG=${tag}" >> "${GITHUB_ENV}"
+
+    - name: Download release ZIPs and verify checksums
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RESOLVED_RELEASE_TAG: ${{ env.RESOLVED_RELEASE_TAG }}
+        PUBLISH_CHROME: ${{ inputs.publish_chrome }}
+        PUBLISH_EDGE: ${{ inputs.publish_edge }}
+        PUBLISH_FIREFOX: ${{ inputs.publish_firefox }}
+      run: |
+        set -euo pipefail
+        out_dir="apps/extension/.output"
+        mkdir -p "${out_dir}"
+
+        gh release download "${RESOLVED_RELEASE_TAG}" \
+          -R "${GITHUB_REPOSITORY}" \
+          --pattern "*.zip" \
+          --pattern "SHA256SUMS.txt" \
+          --dir "${out_dir}" \
+          --clobber
+
+        if [[ -f "${out_dir}/SHA256SUMS.txt" ]]; then
+          (
+            cd "${out_dir}"
+            sha256sum -c --ignore-missing SHA256SUMS.txt
+          )
+        fi
+
+        if [[ "${PUBLISH_CHROME}" == "true" ]] && ! ls "${out_dir}"/*-chrome.zip >/dev/null 2>&1; then
+          echo "::error::Missing *-chrome.zip in release ${RESOLVED_RELEASE_TAG}."
+          exit 1
+        fi
+        if [[ "${PUBLISH_EDGE}" == "true" ]]; then
+          if ! ls "${out_dir}"/*-edge.zip >/dev/null 2>&1 && ! ls "${out_dir}"/*-chrome.zip >/dev/null 2>&1; then
+            echo "::error::Missing *-edge.zip or *-chrome.zip in release ${RESOLVED_RELEASE_TAG}."
+            exit 1
+          fi
+        fi
+        if [[ "${PUBLISH_FIREFOX}" == "true" ]]; then
+          if ! ls "${out_dir}"/*-firefox.zip >/dev/null 2>&1; then
+            echo "::error::Missing *-firefox.zip in release ${RESOLVED_RELEASE_TAG}."
+            exit 1
+          fi
+          if ! ls "${out_dir}"/*-sources.zip >/dev/null 2>&1; then
+            echo "::error::Missing *-sources.zip in release ${RESOLVED_RELEASE_TAG} (required by Firefox AMO)."
+            exit 1
+          fi
+        fi
+
+    - name: Cancel pending Chrome Web Store review (if publisher ID set)
+      if: ${{ inputs.publish_chrome == 'true' && inputs.dry_run != 'true' }}
+      shell: bash
+      env:
+        CHROME_EXTENSION_ID: ${{ inputs.chrome_extension_id }}
+        CHROME_PUBLISHER_ID: ${{ inputs.chrome_publisher_id }}
+        CHROME_CLIENT_ID: ${{ inputs.chrome_client_id }}
+        CHROME_CLIENT_SECRET: ${{ inputs.chrome_client_secret }}
+        CHROME_REFRESH_TOKEN: ${{ inputs.chrome_refresh_token }}
+      run: |
+        set -euo pipefail
+        if [[ -z "${CHROME_PUBLISHER_ID}" ]]; then
+          echo "CHROME_PUBLISHER_ID not set; skipping pending review cancellation."
+          exit 0
+        fi
+
+        token_request="$(node -e 'process.stdout.write(JSON.stringify({
+          client_id: process.env.CHROME_CLIENT_ID,
+          client_secret: process.env.CHROME_CLIENT_SECRET,
+          refresh_token: process.env.CHROME_REFRESH_TOKEN,
+          grant_type: "refresh_token",
+          redirect_uri: "urn:ietf:wg:oauth:2.0:oob",
+        }))')"
+
+        token_response="$(curl -fsS -X POST "https://oauth2.googleapis.com/token" \
+          -H "Content-Type: application/json" \
+          --data "${token_request}")"
+
+        access_token="$(TOKEN_RESPONSE="${token_response}" node -e '
+          const data = JSON.parse(process.env.TOKEN_RESPONSE);
+          if (!data.access_token) throw new Error("Missing access_token");
+          process.stdout.write(data.access_token);
+        ')"
+
+        cancel_response="$(curl -sS \
+          -X POST "https://chromewebstore.googleapis.com/v2/publishers/${CHROME_PUBLISHER_ID}/items/${CHROME_EXTENSION_ID}:cancelSubmission" \
+          -H "Authorization: Bearer ${access_token}" \
+          -H "Content-Length: 0" \
+          -w $'\n%{http_code}')"
+        http_code="${cancel_response##*$'\n'}"
+        response_body="${cancel_response%$'\n'*}"
+
+        case "${http_code}" in
+          200|204)
+            echo "Canceled pending Chrome Web Store review."
+            ;;
+          400|404|409|412)
+            echo "No pending Chrome Web Store review canceled (HTTP ${http_code}); continuing."
+            ;;
+          *)
+            echo "::error::Chrome cancelSubmission failed (HTTP ${http_code}): ${response_body}"
+            exit 1
+            ;;
+        esac
+
+    - name: Submit to selected stores via wxt submit
+      shell: bash
+      working-directory: apps/extension
+      env:
+        PUBLISH_CHROME: ${{ inputs.publish_chrome }}
+        PUBLISH_EDGE: ${{ inputs.publish_edge }}
+        PUBLISH_FIREFOX: ${{ inputs.publish_firefox }}
+        DRY_RUN: ${{ inputs.dry_run }}
+        CHROME_EXTENSION_ID: ${{ inputs.chrome_extension_id }}
+        CHROME_CLIENT_ID: ${{ inputs.chrome_client_id }}
+        CHROME_CLIENT_SECRET: ${{ inputs.chrome_client_secret }}
+        CHROME_REFRESH_TOKEN: ${{ inputs.chrome_refresh_token }}
+        EDGE_PRODUCT_ID: ${{ inputs.edge_product_id }}
+        EDGE_CLIENT_ID: ${{ inputs.edge_client_id }}
+        EDGE_API_KEY: ${{ inputs.edge_api_key }}
+        FIREFOX_EXTENSION_ID: ${{ inputs.firefox_addon_id }}
+        FIREFOX_JWT_ISSUER: ${{ inputs.firefox_jwt_issuer }}
+        FIREFOX_JWT_SECRET: ${{ inputs.firefox_jwt_secret }}
+      run: |
+        set -euo pipefail
+        args=()
+        if [[ "${PUBLISH_CHROME}" == "true" ]]; then
+          chrome_zip="$(ls .output/*-chrome.zip | head -n1)"
+          args+=(--chrome-zip "${chrome_zip}")
+        fi
+        if [[ "${PUBLISH_EDGE}" == "true" ]]; then
+          if compgen -G ".output/*-edge.zip" >/dev/null; then
+            edge_zip="$(ls .output/*-edge.zip | head -n1)"
+          else
+            edge_zip="$(ls .output/*-chrome.zip | head -n1)"
+          fi
+          args+=(--edge-zip "${edge_zip}")
+        fi
+        if [[ "${PUBLISH_FIREFOX}" == "true" ]]; then
+          firefox_zip="$(ls .output/*-firefox.zip | head -n1)"
+          sources_zip="$(ls .output/*-sources.zip | head -n1)"
+          args+=(--firefox-zip "${firefox_zip}" --firefox-sources-zip "${sources_zip}")
+        fi
+        if [[ "${DRY_RUN}" == "true" ]]; then
+          args+=(--dry-run)
+        fi
+        echo "Running: npx wxt submit ${args[*]}"
+        npx wxt submit "${args[@]}"
+
+    - name: Write submission summary
+      shell: bash
+      env:
+        RESOLVED_RELEASE_TAG: ${{ env.RESOLVED_RELEASE_TAG }}
+        PUBLISH_CHROME: ${{ inputs.publish_chrome }}
+        PUBLISH_EDGE: ${{ inputs.publish_edge }}
+        PUBLISH_FIREFOX: ${{ inputs.publish_firefox }}
+        DRY_RUN: ${{ inputs.dry_run }}
+      run: |
+        {
+          echo "## Store Submission Summary"
+          echo ""
+          echo "- **Release**: \`${RESOLVED_RELEASE_TAG}\`"
+          echo "- **Mode**: $([[ "${DRY_RUN}" == "true" ]] && echo "dry-run (no upload)" || echo "live submission")"
+          echo "- **Chrome Web Store**: $([[ "${PUBLISH_CHROME}" == "true" ]] && echo "submitted" || echo "skipped")"
+          echo "- **Microsoft Edge Add-ons**: $([[ "${PUBLISH_EDGE}" == "true" ]] && echo "submitted" || echo "skipped")"
+          echo "- **Firefox AMO**: $([[ "${PUBLISH_FIREFOX}" == "true" ]] && echo "submitted" || echo "skipped")"
+        } >> "${GITHUB_STEP_SUMMARY}"

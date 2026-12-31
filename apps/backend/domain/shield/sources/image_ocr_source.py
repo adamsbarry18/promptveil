@@ -168,18 +168,48 @@ def build_word_boxes_from_ocr_result(ocr_result: dict[str, list[Any]]) -> tuple[
     if len(set(lengths)) != 1:
         raise ValueError("OCR result arrays must have the same length")
 
+    word_count = len(texts)
+    block_nums = ocr_result.get("block_num")
+    par_nums = ocr_result.get("par_num")
+    line_nums = ocr_result.get("line_num")
+    has_line_info = (
+        isinstance(block_nums, list)
+        and isinstance(par_nums, list)
+        and isinstance(line_nums, list)
+        and len(block_nums) == word_count
+        and len(par_nums) == word_count
+        and len(line_nums) == word_count
+    )
+
     boxes: list[OcrWordBox] = []
     text_parts: list[str] = []
     cursor = 0
+    prev_line_key: tuple[int, int, int] | None = None
 
     for index, raw_text in enumerate(texts):
         text = _normalize_ocr_token(str(raw_text or ""))
         if not text.strip():
             continue
 
+        line_key: tuple[int, int, int] | None = None
+        if has_line_info:
+            assert block_nums is not None and par_nums is not None and line_nums is not None
+            line_key = (
+                safe_int(block_nums[index]),
+                safe_int(par_nums[index]),
+                safe_int(line_nums[index]),
+            )
+
         if text_parts:
-            text_parts.append(" ")
+            new_line = (
+                line_key is not None
+                and prev_line_key is not None
+                and line_key != prev_line_key
+            )
+            separator = "\n" if new_line else " "
+            text_parts.append(separator)
             cursor += 1
+        prev_line_key = line_key
 
         start = cursor
         end = start + len(text)

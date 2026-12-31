@@ -10,6 +10,6 @@ alwaysApply: false
 - **Zero-download spaCy fallback**: Keep `_BlankSpacyNlpEngine` working in `domain/shield/scanners/entity_resources.py` when `en_core_web_sm` / `fr_core_news_sm` are not installed.
 - **Lazy optional ONNX**: `ENABLE_ONNX=false` is the default. Keep `onnxruntime`, `tokenizers`, and `huggingface_hub` strictly lazy-imported inside functions/methods and optional under `[project.optional-dependencies].onnx`. Never break `BuiltinSpanDetector` fallback.
 - **File redaction invariants**: Preserve synthetic `\n` line breaks in `pdf_rect_redaction.py`, keep inline base64 artifact transport, and respect bounded regex timeouts and concurrency limits in `configs/runtime/base/shield.yml`.
-- **No sensitive logging**: Log only counts, categories, timings, and status codes — never raw text, file bytes, filenames, or matched secrets.
+- **No sensitive logging**: Log only counts, categories, timings, and status codes - never raw text, file bytes, filenames, or matched secrets.
 - **Contract sync**: Regenerate `openapi.json` after route or schema changes (`uv run python scripts/export_openapi.py`).
 - **Verify**: `uv run pytest`, `uv run ruff check api core domain/shield/engines tests`, `uv run mypy api core domain/shield/engines`. Use `--no-sync` offline.

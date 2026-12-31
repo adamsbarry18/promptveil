@@ -6,26 +6,18 @@ services:
     restart: unless-stopped
     ports:
       - "${BACKEND_PORT:-8000}:8000"
+    env_file:
+      - path: ./apps/backend/.env
+        required: false
     environment:
-      - DEBUG=${DEBUG:-false}
-      - LOG_LEVEL=${LOG_LEVEL:-INFO}
-      - CORS_ORIGINS=${CORS_ORIGINS:-*}
-      - MAX_UPLOAD_BYTES=${MAX_UPLOAD_BYTES:-33554432}
-      - ENABLE_ONNX=${ENABLE_ONNX:-false}
-      - ONNX_MAX_BATCH_SIZE=${ONNX_MAX_BATCH_SIZE:-8}
-      - ONNX_BATCH_WINDOW_MS=${ONNX_BATCH_WINDOW_MS:-16}
-      - ONNX_QUEUE_SIZE=${ONNX_QUEUE_SIZE:-80}
-      - ONNX_INFER_TIMEOUT_S=${ONNX_INFER_TIMEOUT_S:-30}
-      - ONNX_INTRA_OP_THREADS=${ONNX_INTRA_OP_THREADS:-2}
-      - ONNX_MAX_SEQUENCE_LENGTH=${ONNX_MAX_SEQUENCE_LENGTH:-16384}
-      - ONNX_FORCE_REFRESH=${ONNX_FORCE_REFRESH:-false}
+      - ENABLE_ONNX
+      - SHIELD_MODEL_FORCE_REFRESH
       - NLTK_DATA=/usr/local/nltk_data
       - SPACY_MODEL_DIR=/data/models/spacy
       - HF_HOME=/data/models/huggingface
       - HF_HUB_CACHE=/data/models/huggingface/hub
       - HUGGINGFACE_HUB_CACHE=/data/models/huggingface/hub
       - PYTHONPATH=/app:/data/models/spacy
-      - SHIELD_MODEL_FORCE_REFRESH=${SHIELD_MODEL_FORCE_REFRESH:-0}
       - PORT=8000
     volumes:
       - nltk_data:/usr/local/nltk_data

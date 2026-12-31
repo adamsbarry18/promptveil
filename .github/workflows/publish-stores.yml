@@ -1,0 +1,104 @@
+name: Publish Extension to Stores
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag to submit (e.g. v1.0.1)"
+        required: true
+        type: string
+      publish_chrome:
+        description: "Submit to Chrome Web Store"
+        required: false
+        type: boolean
+        default: false
+      publish_edge:
+        description: "Submit to Microsoft Edge Add-ons (API v1.1)"
+        required: false
+        type: boolean
+        default: false
+      publish_firefox:
+        description: "Submit to Firefox Add-ons (AMO)"
+        required: false
+        type: boolean
+        default: false
+      dry_run:
+        description: "Validate credentials and packages only (no live upload)"
+        required: false
+        type: boolean
+        default: true
+
+concurrency:
+  group: publish-stores
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Submit release to selected stores
+    runs-on: ubuntu-latest
+    environment: extension-stores
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Verify release tag is reachable from main (live submissions only)
+        if: ${{ !inputs.dry_run }}
+        shell: bash
+        env:
+          RELEASE_TAG_INPUT: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          trimmed="$(echo "${RELEASE_TAG_INPUT}" | xargs)"
+          tag="v${trimmed#v}"
+          git fetch origin main "refs/tags/${tag}:refs/tags/${tag}"
+          tag_commit="$(git rev-list -n 1 "${tag}")"
+          if ! git merge-base --is-ancestor "${tag_commit}" origin/main; then
+            echo "::error::Tag ${tag} (${tag_commit}) is not reachable from origin/main. Merge dev into main before publishing to stores."
+            exit 1
+          fi
+          echo "OK: ${tag} is reachable from origin/main."
+
+      - name: Submit to selected extension stores
+        uses: ./.github/actions/publish-store
+        with:
+          release_tag: ${{ inputs.release_tag }}
+          publish_chrome: ${{ inputs.publish_chrome }}
+          publish_edge: ${{ inputs.publish_edge }}
+          publish_firefox: ${{ inputs.publish_firefox }}
+          dry_run: ${{ inputs.dry_run }}
+          chrome_extension_id: ${{ secrets.CHROME_EXTENSION_ID }}
+          chrome_publisher_id: ${{ secrets.CHROME_PUBLISHER_ID }}
+          chrome_client_id: ${{ secrets.CHROME_CLIENT_ID }}
+          chrome_client_secret: ${{ secrets.CHROME_CLIENT_SECRET }}
+          chrome_refresh_token: ${{ secrets.CHROME_REFRESH_TOKEN }}
+          edge_product_id: ${{ secrets.EDGE_PRODUCT_ID }}
+          edge_client_id: ${{ secrets.EDGE_CLIENT_ID }}
+          edge_api_key: ${{ secrets.EDGE_API_KEY }}
+          firefox_addon_id: ${{ secrets.FIREFOX_ADDON_ID }}
+          firefox_jwt_issuer: ${{ secrets.FIREFOX_JWT_ISSUER }}
+          firefox_jwt_secret: ${{ secrets.FIREFOX_JWT_SECRET }}
+
+      - name: Promote draft GitHub release to published
+        if: ${{ !inputs.dry_run }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG_INPUT: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          trimmed="$(echo "${RELEASE_TAG_INPUT}" | xargs)"
+          tag="v${trimmed#v}"
+          is_draft="$(gh release view "${tag}" -R "${GITHUB_REPOSITORY}" --json isDraft --jq '.isDraft')"
+          if [[ "${is_draft}" == "true" ]]; then
+            gh release edit "${tag}" -R "${GITHUB_REPOSITORY}" --draft=false
+            echo "Promoted ${tag} from draft to published."
+          else
+            echo "Release ${tag} is already published."
+          fi

@@ -73,7 +73,7 @@ State explicitly if any Tier 3 files were only scanned.
 
 ## Findings
 
-- [Critical|High|Medium|Low] Short title — `path/to/file:line`
+- [Critical|High|Medium|Low] Short title - `path/to/file:line`
   - Evidence: what in the diff demonstrates the issue
   - Impact: user or system impact
   - Fix: minimal corrective action

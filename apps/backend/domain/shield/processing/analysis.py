@@ -155,7 +155,7 @@ def _enrich_detection_span_text(
     """Attach ``metadata["text"]`` when offsets map into an available source string.
 
     Centralizes span capture so every match-building path (prompt, PDF page, OCR,
-    xlsx cell) persists the match value on the detection itself — not only the
+    xlsx cell) persists the match value on the detection itself - not only the
     text-unit normalization path.
     """
     if _detection_span_text(detection) is not None:
@@ -170,7 +170,7 @@ def _enrich_detection_span_text(
     json_path = metadata.get("json_path")
     if isinstance(json_path, str) and json_path:
         # Offsets are relative to the JSON leaf value. Never fall through to
-        # slicing the raw document — that would poison metadata["text"] with
+        # slicing the raw document - that would poison metadata["text"] with
         # unrelated characters and later hide the <ENTITY> placeholder.
         values_by_path = _json_values_by_path(resolved_source_text)
         json_value_text = values_by_path.get(json_path)
@@ -626,7 +626,7 @@ def _emit_text_unit_progress(
 
 @dataclass
 class _PreparedUnit:
-    """A text unit with precomputed language, profile, and scanner — ready for scanning."""
+    """A text unit with precomputed language, profile, and scanner - ready for scanning."""
 
     index: int
     unit: TextUnit

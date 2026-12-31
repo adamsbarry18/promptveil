@@ -2,6 +2,8 @@ export interface ProviderRequestConfig {
   name: string;
   urlPattern: string;
   promptPath: string;
+  bodyFormat?: 'json' | 'form_json';
+  formField?: string;
   optional?: boolean;
   fileUploadSelectors?: string[];
 }

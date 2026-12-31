@@ -131,7 +131,7 @@ const BUILTIN_PATTERNS: PatternSpec[] = [
   },
   {
     entity: 'PHONE_NUMBER',
-    regex: /(?:\+33|0033)\s?[1-9](?:[\s.-]?\d{2}){4}\b|\b0[1-9](?:[\s.-]?\d{2}){4}\b|\+\d{1,3}[\s.-]?\(?\d{1,4}\)?(?:[\s.-]?\d{2,4}){2,4}\b/g,
+    regex: /(?:\+33|0033)[\s.-]?(?:\(0\)|0)?[\s.-]?[1-9](?:[\s.-]?\d{2}){4}\b|\b0[1-9](?:[\s.-]?\d{2}){4}\b|\+\d{1,3}[\s.-]?\(?\d{1,4}\)?(?:[\s.-]?\d{2,4}){2,4}\b/g,
     score: 0.88,
     recognizer: 'local_phone',
   },
@@ -184,7 +184,7 @@ const BUILTIN_PATTERNS: PatternSpec[] = [
   },
   {
     entity: 'LOCATION',
-    regex: /\b\d{1,4}(?:\s?(?:bis|ter|[A-Z]))?\s+(?:rue|avenue|av\.|boulevard|bd\.|all[eé]e|impasse|place|quai|chemin|route|street|st\.|ave\.|road|rd\.|lane|ln\.|drive|dr\.|blvd\.)\s+[A-Za-zÀ-ÖØ-öø-ÿ0-9' -]{2,50}(?:,\s*(?:\d{5}\s+)?[A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ'-]+)?/gi,
+    regex: /\b\d{1,4}(?:\s?(?:bis|ter|[A-Z]))?,?\s+(?:rue|avenue|av\.|boulevard|bd\.|all[eé]e|impasse|place|quai|chemin|route|street|st\.|ave\.|road|rd\.|lane|ln\.|drive|dr\.|blvd\.)\s+[A-Za-zÀ-ÖØ-öø-ÿ0-9' -]{2,50}(?:,\s*(?:\d{5}\s+)?[A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ'-]+)?/gi,
     score: 0.88,
     recognizer: 'local_street_address',
   },

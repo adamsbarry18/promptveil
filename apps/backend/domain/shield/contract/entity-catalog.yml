@@ -1,4 +1,4 @@
-# Shield entity catalog — contract layer (PR + deploy).
+# Shield entity catalog - contract layer (PR + deploy).
 # SSOT for entity identity and eval equivalence groups.
 # Allowlist / policy / calibration thresholds / ScanProfile use these ids
 # exactly (same labels the scanners emit). No ScanProfile aliases.

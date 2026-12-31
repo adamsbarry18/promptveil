@@ -1,0 +1,400 @@
+name: Build Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Branch to release from (main or dev)"
+        required: true
+        type: choice
+        default: main
+        options:
+          - main
+          - dev
+      version:
+        description: "Target semver version (e.g. 1.0.1 or 1.1.0-beta.1)"
+        required: true
+        type: string
+      publish_docker:
+        description: "Build and push backend Docker image to GHCR (with SBOM & provenance)"
+        required: false
+        type: boolean
+        default: true
+      release_notes:
+        description: "Optional release notes (fallback: auto-generated notes)"
+        required: false
+        type: string
+      force:
+        description: "Delete pre-existing draft release(s) before creating a new one"
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: release-${{ inputs.branch }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  prepare-and-build-release:
+    name: Validate, package extension & create draft release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
+      is_prerelease: ${{ steps.version.outputs.is_prerelease }}
+      commit_sha: ${{ steps.commit.outputs.commit_sha }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Checkout selected branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/${{ inputs.branch }}
+          fetch-depth: 0
+
+      - name: Guard against existing draft releases
+        shell: bash
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          set -euo pipefail
+          mapfile -t drafts < <(
+            gh release list \
+              --repo "${GITHUB_REPOSITORY}" \
+              --limit 100 \
+              --json tagName,isDraft \
+              --jq '.[] | select(.isDraft) | .tagName'
+          )
+          if [[ "${#drafts[@]}" -eq 0 ]]; then
+            echo "No existing draft releases found."
+            exit 0
+          fi
+          echo "Found existing draft release(s):"
+          printf ' - %s\n' "${drafts[@]}"
+          if [[ "${FORCE}" != "true" ]]; then
+            echo "::error::Draft release(s) already exist. Re-run with force=true to replace them."
+            exit 1
+          fi
+          for tag in "${drafts[@]}"; do
+            echo "Deleting draft release ${tag} (and its tag)..."
+            gh release delete "${tag}" \
+              --repo "${GITHUB_REPOSITORY}" \
+              --cleanup-tag \
+              --yes
+          done
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "24.x"
+          cache: npm
+          cache-dependency-path: apps/extension/package-lock.json
+
+      - name: Install backend system libs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libmagic1 \
+            poppler-utils \
+            tesseract-ocr \
+            tesseract-ocr-eng \
+            tesseract-ocr-fra
+
+      - name: Setup uv & Python 3.12
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: apps/backend/pyproject.toml
+
+      - name: Normalize and validate semver version
+        id: version
+        shell: bash
+        env:
+          RAW_VERSION: ${{ inputs.version }}
+          TARGET_BRANCH: ${{ inputs.branch }}
+        run: |
+          set -euo pipefail
+          NORMALIZED="${RAW_VERSION#v}"
+          TAG="v${NORMALIZED}"
+
+          if [[ ! "${NORMALIZED}" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid version '${RAW_VERSION}'. Expected semver like 1.0.1 or 1.1.0-beta.1."
+            exit 1
+          fi
+
+          CURRENT_VERSION="$(node -p "require('./apps/extension/package.json').version")"
+          IS_GREATER="$(node - "${NORMALIZED}" "${CURRENT_VERSION}" <<'NODE'
+          const [nextVersion, currentVersion] = process.argv.slice(2);
+          function parseSemver(v) {
+            const m = v.match(/^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/);
+            if (!m) return null;
+            return {
+              major: Number.parseInt(m[1], 10),
+              minor: Number.parseInt(m[2], 10),
+              patch: Number.parseInt(m[3], 10),
+              pre: m[4] ? m[4].split('.') : [],
+            };
+          }
+          function cmpPre(a, b) {
+            const aNum = /^\d+$/.test(a);
+            const bNum = /^\d+$/.test(b);
+            if (aNum && bNum) return Number.parseInt(a, 10) - Number.parseInt(b, 10);
+            if (aNum) return -1;
+            if (bNum) return 1;
+            return a < b ? -1 : a > b ? 1 : 0;
+          }
+          function cmp(a, b) {
+            if (a.major !== b.major) return a.major - b.major;
+            if (a.minor !== b.minor) return a.minor - b.minor;
+            if (a.patch !== b.patch) return a.patch - b.patch;
+            if (a.pre.length === 0 && b.pre.length === 0) return 0;
+            if (a.pre.length === 0) return 1;
+            if (b.pre.length === 0) return -1;
+            const len = Math.max(a.pre.length, b.pre.length);
+            for (let i = 0; i < len; i += 1) {
+              if (i >= a.pre.length) return -1;
+              if (i >= b.pre.length) return 1;
+              const d = cmpPre(a.pre[i], b.pre[i]);
+              if (d !== 0) return d;
+            }
+            return 0;
+          }
+          const next = parseSemver(nextVersion);
+          const curr = parseSemver(currentVersion);
+          if (!next || !curr) process.exit(2);
+          process.stdout.write(cmp(next, curr) > 0 ? 'true' : 'false');
+          NODE
+          )"
+
+          if [[ "${IS_GREATER}" != "true" ]]; then
+            echo "::error::Version ${NORMALIZED} must be greater than current version ${CURRENT_VERSION}."
+            exit 1
+          fi
+
+          if git ls-remote --tags --exit-code origin "refs/tags/${TAG}" >/dev/null 2>&1; then
+            echo "::error::Tag ${TAG} already exists on origin."
+            exit 1
+          fi
+
+          IS_PRERELEASE="false"
+          if [[ "${TARGET_BRANCH}" == "dev" || "${NORMALIZED}" == *-* ]]; then
+            IS_PRERELEASE="true"
+          fi
+
+          echo "version=${NORMALIZED}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "is_prerelease=${IS_PRERELEASE}" >> "$GITHUB_OUTPUT"
+
+      - name: Run pre-release validation gates
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/validate_rules.py
+          python3 scripts/sync_provider_rules.py --check
+          python3 scripts/sync_agent_skills.py --check
+          (
+            cd apps/backend
+            uv sync --group dev
+            uv run ruff check api core domain/shield/engines tests
+            uv run mypy api core domain/shield/engines
+            uv run bandit -c pyproject.toml -r api core domain/shield/engines -ll
+            uv run pytest -q
+          )
+          (
+            cd apps/extension
+            npm ci --audit=false --fund=false
+            npm run lint
+            npm run typecheck
+            npm test
+          )
+
+      - name: Bump versions in extension and backend
+        shell: bash
+        env:
+          NEXT_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          (
+            cd apps/extension
+            npm version "${NEXT_VERSION}" --no-git-tag-version
+          )
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          version = os.environ["NEXT_VERSION"]
+          pyproject = Path("apps/backend/pyproject.toml")
+          text = pyproject.read_text(encoding="utf-8")
+          updated, count = re.subn(
+              r'^version\s*=\s*"[^"]+"',
+              f'version = "{version}"',
+              text,
+              count=1,
+              flags=re.MULTILINE,
+          )
+          if count != 1:
+              raise SystemExit("Failed to update version in apps/backend/pyproject.toml")
+          pyproject.write_text(updated, encoding="utf-8")
+          PY
+
+      - name: Package store ZIPs (Chrome, Edge, Firefox + sources)
+        shell: bash
+        env:
+          FIREFOX_GECKO_ID: ${{ secrets.FIREFOX_GECKO_ID }}
+        working-directory: apps/extension
+        run: |
+          set -euo pipefail
+          npm run zip:chrome
+          npm run zip:edge
+          npm run zip:firefox
+
+      - name: Verify store ZIP manifests and generate SHA256SUMS
+        shell: bash
+        working-directory: apps/extension/.output
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import zipfile
+          from pathlib import Path
+
+          allowed_perms = {"storage", "tabs", "scripting", "alarms"}
+          for name in ("chrome", "edge", "firefox"):
+              matches = list(Path(".").glob(f"*-{name}.zip"))
+              if not matches:
+                  raise SystemExit(f"Missing *-{name}.zip artifact")
+              for zpath in matches:
+                  with zipfile.ZipFile(zpath) as zf:
+                      data = json.loads(zf.read("manifest.json").decode("utf-8"))
+                  if "update_url" in data:
+                      raise SystemExit(f"{zpath}: unexpected update_url in store bundle")
+                  perms = set(data.get("permissions", []))
+                  non_host = {p for p in perms if not p.startswith(("http://", "https://"))}
+                  extra = non_host - allowed_perms
+                  if extra:
+                      raise SystemExit(f"{zpath}: unexpected permissions: {sorted(extra)}")
+          print("OK: all store ZIP manifests are clean.")
+          PY
+          sha256sum *.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Commit version bump and push tag
+        id: commit
+        shell: bash
+        env:
+          TARGET_BRANCH: ${{ inputs.branch }}
+          NEXT_VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/extension/package.json apps/extension/package-lock.json apps/backend/pyproject.toml
+          git diff --cached --quiet && {
+            echo "::error::No version changes staged."
+            exit 1
+          }
+          git commit -m "chore(release): bump version to ${NEXT_VERSION}"
+          git push origin "HEAD:refs/heads/${TARGET_BRANCH}"
+          git tag "${TAG}"
+          git push origin "${TAG}"
+          echo "commit_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Create Draft GitHub Release
+        uses: softprops/action-gh-release@3d0d9888cb7fd7b750713d6e236d1fcb99157228 # v3.0.2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: ${{ steps.version.outputs.tag }}
+          draft: true
+          prerelease: ${{ steps.version.outputs.is_prerelease == 'true' }}
+          generate_release_notes: ${{ inputs.release_notes == '' }}
+          body: ${{ inputs.release_notes }}
+          files: |
+            apps/extension/.output/*-chrome.zip
+            apps/extension/.output/*-edge.zip
+            apps/extension/.output/*-firefox.zip
+            apps/extension/.output/*-sources.zip
+            apps/extension/.output/SHA256SUMS.txt
+
+  publish-docker:
+    name: Build & push backend image to GHCR
+    needs: [prepare-and-build-release]
+    if: inputs.publish_docker
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Checkout release commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare-and-build-release.outputs.commit_sha }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@37fe631027851001ddb9b187196cc803df7f5f0e # v4.3.0
+
+      - name: Log in to GHCR
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Compute lowercase GHCR tags
+        id: meta
+        shell: bash
+        env:
+          TAG: ${{ needs.prepare-and-build-release.outputs.tag }}
+          COMMIT_SHA: ${{ needs.prepare-and-build-release.outputs.commit_sha }}
+          TARGET_BRANCH: ${{ inputs.branch }}
+          IS_PRERELEASE: ${{ needs.prepare-and-build-release.outputs.is_prerelease }}
+        run: |
+          set -euo pipefail
+          repo_lower="${GITHUB_REPOSITORY,,}"
+          image="ghcr.io/${repo_lower}/backend"
+          tags="${image}:${TAG},${image}:${COMMIT_SHA}"
+          if [[ "${TARGET_BRANCH}" == "main" && "${IS_PRERELEASE}" == "false" ]]; then
+            tags="${tags},${image}:latest"
+          elif [[ "${TARGET_BRANCH}" == "dev" ]]; then
+            tags="${tags},${image}:dev"
+          fi
+          echo "tags=${tags}" >> "$GITHUB_OUTPUT"
+          echo "image=${image}" >> "$GITHUB_OUTPUT"
+
+      - name: Build, push, and attest backend image
+        id: build
+        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
+        with:
+          context: ./apps/backend
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          sbom: true
+          provenance: mode=max
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      - name: Write summary
+        shell: bash
+        env:
+          IMAGE: ${{ steps.meta.outputs.image }}
+          TAGS: ${{ steps.meta.outputs.tags }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          {
+            echo "## Backend Docker Image Published"
+            echo ""
+            echo "- **Image**: \`${IMAGE}\`"
+            echo "- **Digest**: \`${DIGEST}\`"
+            echo "- **Tags**: \`${TAGS}\`"
+            echo "- **Attestations**: SBOM + Provenance (mode=max)"
+          } >> "$GITHUB_STEP_SUMMARY"
