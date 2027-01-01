@@ -29,6 +29,10 @@ RUN uv sync --no-dev --no-editable --extra onnx
 
 COPY . .
 
+# Ensure model caches are writable when running under non-root UIDs (e.g. Hugging Face Spaces UID 1000).
+RUN mkdir -p /data/models/spacy /data/models/huggingface/hub /usr/local/nltk_data && \
+    chmod -R 0777 /data /usr/local/nltk_data
+
 EXPOSE 8000
 
 ENTRYPOINT ["sh", "-c", "python scripts/download_models.py && exec \"$@\"", "--"]
