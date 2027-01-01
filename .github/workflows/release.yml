@@ -20,6 +20,11 @@ on:
         required: false
         type: boolean
         default: true
+      deploy_huggingface:
+        description: "Deploy backend to Hugging Face Spaces (main branch only)"
+        required: false
+        type: boolean
+        default: false
       release_notes:
         description: "Optional release notes (fallback: auto-generated notes)"
         required: false
@@ -398,3 +403,21 @@ jobs:
             echo "- **Tags**: \`${TAGS}\`"
             echo "- **Attestations**: SBOM + Provenance (mode=max)"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-huggingface:
+    name: Deploy backend to Hugging Face Spaces
+    needs: [prepare-and-build-release]
+    if: inputs.deploy_huggingface && inputs.branch == 'main'
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    uses: ./.github/workflows/deploy-backend.yml
+    with:
+      ref: ${{ needs.prepare-and-build-release.outputs.commit_sha }}
+      deploy_huggingface: true
+      publish_docker: false
+      verify_health: true
+      skip_checks: true
+    secrets: inherit
