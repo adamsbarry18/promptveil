@@ -96,6 +96,15 @@ def create_app(*, span_detector: SpanDetector | None = None, warmup: bool = True
 
     app.include_router(shield_router, prefix="/api/v1/shield", tags=["shield"])
 
+    @app.get("/", tags=["system"])
+    def root() -> dict[str, str]:
+        return {
+            "service": "PromptVeil Shield API",
+            "status": "ok",
+            "version": APP_VERSION,
+            "health": "/health",
+        }
+
     @app.get("/health", response_model=HealthStatusResponse, tags=["system"])
     def health() -> HealthStatusResponse:
         return HealthStatusResponse(

@@ -86,8 +86,9 @@ make setup-onnx && ENABLE_ONNX=true make dev-backend
 ## Documentation
 
 - [Architecture](docs/architecture.md) - unified 2-app hybrid design, nonce messaging, and privacy guarantees
-- [Self-Hosting Guide](docs/self-hosting.md) - extension-only, Docker, Docker + ONNX, and local dev
+- [Self-Hosting Guide](docs/self-hosting.md) - extension-only, Docker, Docker + ONNX, local dev, and free Hugging Face Spaces demo
 - [Adding an AI Provider](docs/add-provider.md) - declarative provider rules and validation
+- [Privacy Policy](PRIVACY.md) - store-ready privacy policy and permissions justification
 - [Security Policy](SECURITY.md) - threat model and vulnerability reporting
 
 ## Author & Contributors
