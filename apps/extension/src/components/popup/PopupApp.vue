@@ -3,7 +3,7 @@
     <!-- Top Brand Header -->
     <header class="flex items-center justify-between border-b border-[var(--pv-border)] bg-[var(--pv-surface)] px-4 py-3">
       <div class="flex items-center gap-2.5">
-        <img src="/icon/32.png" alt="PromptVeil" class="h-7 w-7 rounded-lg" />
+        <img src="/icon/32.png" alt="PrivaPrompt" class="h-7 w-7 rounded-lg" />
         <div>
           <h1 class="text-sm font-bold tracking-tight text-[var(--pv-text-strong)] leading-none">
             {{ t('brand.name') }}
@@ -105,7 +105,7 @@ import type { AIProvider } from '@/types/provider';
 import type {
   ActivityEntry,
   DailyStats,
-  PromptVeilSettings,
+  PrivaPromptSettings,
   QuickActionOverride,
 } from '@/types/storage';
 import { hostnameMatchesDomain } from '@/utils/domains';
@@ -119,7 +119,7 @@ import ShieldTab from './ShieldTab.vue';
 type TabId = 'shield' | 'rules' | 'providers' | 'activity';
 
 const activeTab = ref<TabId>('shield');
-const settings = ref<PromptVeilSettings>({ ...DEFAULT_SETTINGS });
+const settings = ref<PrivaPromptSettings>({ ...DEFAULT_SETTINGS });
 const policies = ref<PolicyRule[]>([]);
 const providers = ref<AIProvider[]>([]);
 const history = ref<ActivityEntry[]>([]);
@@ -167,7 +167,7 @@ const headerBadgeText = computed(() => {
   return settings.value.engineMode === 'hybrid' ? t('status.local') : t('status.offline');
 });
 
-function applyTheme(theme: PromptVeilSettings['theme']): void {
+function applyTheme(theme: PrivaPromptSettings['theme']): void {
   const root = document.documentElement;
   if (theme === 'system') {
     root.removeAttribute('data-theme');
@@ -243,7 +243,7 @@ async function handleUpdateProviders(next: AIProvider[]): Promise<void> {
   providers.value = await saveProviders(next);
 }
 
-async function handleUpdateSettings(patch: Partial<PromptVeilSettings>): Promise<void> {
+async function handleUpdateSettings(patch: Partial<PrivaPromptSettings>): Promise<void> {
   const prevMode = settings.value.engineMode;
   const prevUrl = settings.value.backendUrl;
   settings.value = await saveSettings(patch);
@@ -281,7 +281,7 @@ function handleExportConfig(): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'promptveil-config.json';
+  a.download = 'privaprompt-config.json';
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -289,14 +289,14 @@ function handleExportConfig(): void {
 async function handleImportConfig(jsonText: string): Promise<void> {
   try {
     const parsed = JSON.parse(jsonText) as {
-      settings?: Partial<PromptVeilSettings>;
+      settings?: Partial<PrivaPromptSettings>;
       policies?: PolicyRule[];
       providers?: AIProvider[];
     };
     if (parsed.settings) {
       const { ...cleanSettings } = parsed.settings as Record<string, unknown>;
       delete cleanSettings.failMode;
-      await handleUpdateSettings(cleanSettings as Partial<PromptVeilSettings>);
+      await handleUpdateSettings(cleanSettings as Partial<PrivaPromptSettings>);
     }
     if (Array.isArray(parsed.policies)) {
       policies.value = await savePolicies(parsed.policies);

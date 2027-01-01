@@ -32,7 +32,7 @@ class LeaseRecord(TypedDict):
 def resolve_capacity_dir(capacity_dir: str | None = None) -> Path:
     if capacity_dir:
         return Path(capacity_dir)
-    return Path(tempfile.gettempdir()) / "promptveil_shield_capacity"
+    return Path(tempfile.gettempdir()) / "privaprompt_shield_capacity"
 
 
 def validate_inter_process_capacity_dir(

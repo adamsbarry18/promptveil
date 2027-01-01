@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "PromptVeil Shield API",
+    "title": "PrivaPrompt Shield API",
     "description": "Open-source stateless AI privacy shield (MIT, no auth).",
     "version": "0.1.0"
   },

@@ -32,17 +32,17 @@ export async function checkBackendHealth(backendUrl: string): Promise<BackendHea
       version?: string;
       engine?: BackendHealthStatus['engine'];
     };
-    const isPromptVeilHealth =
+    const isPrivaPromptHealth =
       body.status === 'ok' &&
       Boolean(body.engine) &&
       typeof body.engine?.presidio === 'boolean';
     return {
-      reachable: isPromptVeilHealth,
+      reachable: isPrivaPromptHealth,
       status: body.status,
       version: body.version,
       engine: body.engine,
       latencyMs,
-      ...(!isPromptVeilHealth && { error: 'Not a PromptVeil server' }),
+      ...(!isPrivaPromptHealth && { error: 'Not a PrivaPrompt server' }),
     };
   } catch (err) {
     return {

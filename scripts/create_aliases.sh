@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Install or remove the managed PromptVeil alias block in your shell rc file.
+# Install or remove the managed PrivaPrompt alias block in your shell rc file.
 # Usage:
 #   ./scripts/create_aliases.sh              # Install / refresh pv-* aliases
 #   ./scripts/create_aliases.sh --uninstall  # Remove managed block
@@ -14,8 +14,8 @@ if [[ "${CI:-}" == "true" ]]; then
 fi
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-START_MARKER="# >>> PromptVeil aliases >>>"
-END_MARKER="# <<< PromptVeil aliases <<<"
+START_MARKER="# >>> PrivaPrompt aliases >>>"
+END_MARKER="# <<< PrivaPrompt aliases <<<"
 
 detect_rc_file() {
   if [[ -n "${SHELL_RC:-}" ]]; then
@@ -50,7 +50,7 @@ touch "${RC_FILE}"
 tmp_file="$(mktemp)"
 trap 'rm -f "${tmp_file}"' EXIT
 
-# Strip any existing managed PromptVeil block cleanly
+# Strip any existing managed PrivaPrompt block cleanly
 awk -v start="${START_MARKER}" -v end="${END_MARKER}" '
   $0 == start { in_block = 1; next }
   $0 == end { in_block = 0; next }
@@ -59,7 +59,7 @@ awk -v start="${START_MARKER}" -v end="${END_MARKER}" '
 
 if [[ "${UNINSTALL}" == "true" ]]; then
   mv "${tmp_file}" "${RC_FILE}"
-  echo "Removed PromptVeil aliases from ${RC_FILE}."
+  echo "Removed PrivaPrompt aliases from ${RC_FILE}."
   exit 0
 fi
 
@@ -84,4 +84,4 @@ fi
 } >> "${tmp_file}"
 
 mv "${tmp_file}" "${RC_FILE}"
-echo "Installed PromptVeil pv-* aliases in ${RC_FILE}. Run: source ${RC_FILE}"
+echo "Installed PrivaPrompt pv-* aliases in ${RC_FILE}. Run: source ${RC_FILE}"

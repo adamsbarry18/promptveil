@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://promptveil.dev/schemas/provider.schema.json",
-  "title": "PromptVeil Provider Catalog",
+  "$id": "https://privaprompt.dev/schemas/provider.schema.json",
+  "title": "PrivaPrompt Provider Catalog",
   "type": "array",
   "items": {
     "type": "object",

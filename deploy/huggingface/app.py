@@ -1,4 +1,4 @@
-"""Hugging Face Spaces (ZeroGPU / Gradio) entrypoint for the PromptVeil FastAPI backend."""
+"""Hugging Face Spaces (ZeroGPU / Gradio) entrypoint for the PrivaPrompt FastAPI backend."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 BASE_DIR = Path(__file__).resolve().parent
-CACHE_ROOT = Path("/tmp/promptveil")  # nosec B108 - ephemeral writable dir on HF Spaces
+CACHE_ROOT = Path("/tmp/privaprompt")  # nosec B108 - ephemeral writable dir on HF Spaces
 NLTK_DIR = CACHE_ROOT / "nltk_data"
 SPACY_DIR = CACHE_ROOT / "spacy"
 HF_DIR = CACHE_ROOT / "huggingface"
@@ -35,7 +35,7 @@ for path in (str(BASE_DIR), str(SPACY_DIR)):
     if path not in sys.path:
         sys.path.insert(0, path)
 
-# Download NLTK tokenizers, spaCy FR/EN models, and (optionally) ONNX weights into /tmp/promptveil.
+# Download NLTK tokenizers, spaCy FR/EN models, and (optionally) ONNX weights into /tmp/privaprompt.
 from scripts.download_models import main as download_models  # noqa: E402
 
 download_models()
@@ -54,8 +54,8 @@ from domain.shield.core.process_capacity import validate_inter_process_capacity_
 from domain.shield.processing.scanner_pool import get_scanner_pool  # noqa: E402
 from domain.shield.scanners.entity_resources import spacy_models_ready  # noqa: E402
 
-logger = get_logger("promptveil.hf")
-SPACE_URL_HINT = "https://<username>-promptveil-backend.hf.space"
+logger = get_logger("privaprompt.hf")
+SPACE_URL_HINT = "https://<username>-privaprompt-backend.hf.space"
 
 
 def _init_shield_state(app_state: Any) -> None:
@@ -85,19 +85,19 @@ def _init_shield_state(app_state: Any) -> None:
 
     threading.Thread(
         target=_warmup_scanners_async,
-        name="promptveil-scanner-warmup",
+        name="privaprompt-scanner-warmup",
         daemon=True,
     ).start()
 
     logger.info(
-        "PromptVeil API ready (onnx=%s, ocr=%s, entities=%d)",
+        "PrivaPrompt API ready (onnx=%s, ocr=%s, entities=%d)",
         app_state.onnx_enabled,
         app_state.ocr_available,
         len(served_entities(bundle)),
     )
 
 
-def _attach_promptveil_routes(gradio_app: Any) -> None:
+def _attach_privaprompt_routes(gradio_app: Any) -> None:
     router = APIRouter()
 
     @router.get("/health", response_model=HealthStatusResponse, tags=["system"])
@@ -126,22 +126,22 @@ def _attach_promptveil_routes(gradio_app: Any) -> None:
     prepended = list(router.routes)
     gradio_app.router.routes[0:0] = prepended
     logger.info(
-        "Mounted PromptVeil routes: %s",
+        "Mounted PrivaPrompt routes: %s",
         sorted({getattr(route, "path", "") for route in prepended if getattr(route, "path", "")}),
     )
 
 
 def _status_ping() -> str:
-    return f"PromptVeil Backend v{APP_VERSION} is running."
+    return f"PrivaPrompt Backend v{APP_VERSION} is running."
 
 
 if spaces is not None:
     _status_ping = spaces.GPU(duration=10)(_status_ping)
 
-with gr.Blocks(title="PromptVeil Backend") as demo:
+with gr.Blocks(title="PrivaPrompt Backend") as demo:
     gr.Markdown(
         f"""
-        # PromptVeil Backend (`v{APP_VERSION}`)
+        # PrivaPrompt Backend (`v{APP_VERSION}`)
 
         Stateless open-source **FastAPI** privacy shield API running on Hugging Face Spaces (**MIT License**).
 
@@ -155,8 +155,8 @@ with gr.Blocks(title="PromptVeil Backend") as demo:
         - `POST /api/v1/shield/analyze-files` — PDF / DOCX / XLSX / CSV / TXT / Image OCR redaction
         - `GET /api/v1/catalog/entities` — Supported entity catalog
 
-        ### Connect the PromptVeil Browser Extension
-        1. Open the **PromptVeil** popup → **System → Settings**.
+        ### Connect the PrivaPrompt Browser Extension
+        1. Open the **PrivaPrompt** popup → **System → Settings**.
         2. Set **Analysis mode** to **Hybrid**.
         3. Paste this Space's direct URL (`{SPACE_URL_HINT}`) into **Analysis server URL** and click **Test**.
         """
@@ -174,5 +174,5 @@ if __name__ == "__main__":
         ssr_mode=False,
     )
     _init_shield_state(gradio_app.state)
-    _attach_promptveil_routes(gradio_app)
+    _attach_privaprompt_routes(gradio_app)
     demo.block_thread()

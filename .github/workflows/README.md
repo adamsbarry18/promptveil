@@ -1,6 +1,6 @@
 # GitHub Actions CI/CD
 
-Automated validation, container publishing, Hugging Face Spaces deployment, branch sync, and multi-store extension releases for **PromptVeil**.
+Automated validation, container publishing, Hugging Face Spaces deployment, branch sync, and multi-store extension releases for **PrivaPrompt**.
 
 ## Workflows
 
@@ -62,12 +62,12 @@ Create an environment named **`huggingface-space`** (optionally enable *Required
 1. **Create a Hugging Face Write token**:
    - Open https://huggingface.co/settings/tokens → **Create new token**.
    - Type: **Fine-grained**.
-   - Name: `promptveil-github-actions`.
-   - Under **Repositories permissions**, grant **Write access to contents** scoped to your Space repository (e.g. `adams21/promptveil-backend`).
+   - Name: `privaprompt-github-actions`.
+   - Under **Repositories permissions**, grant **Write access to contents** scoped to your Space repository (e.g. `adams21/privaprompt-backend`).
    - Copy the generated token (`hf_...`).
 2. **Add to GitHub → Settings → Environments → `huggingface-space`**:
    - **Secret** `HF_TOKEN`: paste the `hf_...` token.
-   - **Variable** `HF_SPACE_REPO`: `<username>/<space-name>` (e.g. `adams21/promptveil-backend`).
+   - **Variable** `HF_SPACE_REPO`: `<username>/<space-name>` (e.g. `adams21/privaprompt-backend`).
    - **Variable** `HF_SPACE_URL` *(optional)*: custom Space HTTPS URL if different from `https://<username>-<space-name>.hf.space`.
 
 ### B. Environment `extension-stores`
@@ -107,7 +107,7 @@ npx wxt submit init
 
 1. Open https://addons.mozilla.org/developers/addon/api/key/ and generate API credentials.
 2. Add these secrets in `extension-stores`:
-   - `FIREFOX_ADDON_ID`: AMO add-on slug or gecko ID (e.g. `promptveil@promptveil.dev`).
+   - `FIREFOX_ADDON_ID`: AMO add-on slug or gecko ID (e.g. `privaprompt@privaprompt.dev`).
    - `FIREFOX_JWT_ISSUER`: JWT issuer key.
    - `FIREFOX_JWT_SECRET`: JWT secret key.
    - `FIREFOX_GECKO_ID` *(optional)*: override injected at build time in `apps/extension/wxt.config.ts`.

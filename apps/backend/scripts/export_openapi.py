@@ -1,4 +1,4 @@
-"""Export PromptVeil FastAPI OpenAPI schema as JSON."""
+"""Export PrivaPrompt FastAPI OpenAPI schema as JSON."""
 
 from __future__ import annotations
 

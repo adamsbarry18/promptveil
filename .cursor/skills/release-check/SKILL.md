@@ -1,7 +1,7 @@
 ---
 name: release-check
 description: >-
-  Runs full pre-PR, pre-merge, or release verification across the PromptVeil
+  Runs full pre-PR, pre-merge, or release verification across the PrivaPrompt
   monorepo (catalogs, agent configs, OpenAPI contract, backend tests/lint/mypy,
   extension builds/zips, Docker Compose, and privacy/manifest audits). Use when
   preparing a release, validating a large PR, or verifying end-to-end health.
@@ -66,6 +66,6 @@ ENABLE_ONNX=true docker compose config --quiet
 ## 6. Privacy & Manifest Audit
 
 1. Verify built manifests (`apps/extension/.output/chrome-mv3/manifest.json` and `firefox-mv*/manifest.json`) only request `storage`, `tabs`, `scripting`, and `alarms`.
-2. Confirm built `_locales/{en,fr}/messages.json` show `PromptVeil` branding with zero outdated terms.
+2. Confirm built `_locales/{en,fr}/messages.json` show `PrivaPrompt` branding with zero outdated terms.
 3. Confirm `git status` contains no `.env` files, secrets, or local model weights.
 4. Summarize any skipped checks (for example, OCR tests if Tesseract is not installed on the host).

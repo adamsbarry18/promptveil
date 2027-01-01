@@ -7,7 +7,7 @@ export default defineConfig({
     outDir: resolve(import.meta.dirname, 'public'),
     lib: {
       entry: resolve(import.meta.dirname, 'src/interceptor/index.ts'),
-      name: 'PromptVeilInterceptor',
+      name: 'PrivaPromptInterceptor',
       formats: ['iife'],
       fileName: () => 'request-interceptor.js',
     },

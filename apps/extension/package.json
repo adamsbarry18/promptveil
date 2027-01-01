@@ -1,6 +1,6 @@
 {
-  "name": "promptveil-extension",
-  "description": "PromptVeil - Open-source AI privacy shield for Chrome, Edge, and Firefox",
+  "name": "privaprompt-extension",
+  "description": "PrivaPrompt - Open-source AI privacy shield for Chrome, Edge, and Firefox",
   "version": "1.0.2",
   "keywords": [
     "browser-extension",
@@ -11,20 +11,20 @@
     "privacy",
     "dlp",
     "open-source",
-    "promptveil"
+    "privaprompt"
   ],
   "license": "MIT",
   "author": {
     "name": "Adams",
     "url": "https://github.com/adamsbarry18"
   },
-  "homepage": "https://github.com/adamsbarry18/promptveil",
+  "homepage": "https://github.com/adamsbarry18/privaprompt",
   "repository": {
     "type": "git",
-    "url": "https://github.com/adamsbarry18/promptveil.git"
+    "url": "https://github.com/adamsbarry18/privaprompt.git"
   },
   "bugs": {
-    "url": "https://github.com/adamsbarry18/promptveil/issues"
+    "url": "https://github.com/adamsbarry18/privaprompt/issues"
   },
   "private": true,
   "type": "module",

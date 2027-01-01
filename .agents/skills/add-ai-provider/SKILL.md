@@ -2,14 +2,14 @@
 name: add-ai-provider
 description: >-
   Adds or updates a supported generative AI provider (ChatGPT, Claude, Mistral,
-  Gemini, DeepSeek, Perplexity, etc.) in PromptVeil's declarative catalog. Use
+  Gemini, DeepSeek, Perplexity, etc.) in PrivaPrompt's declarative catalog. Use
   when the user asks to support a new AI chat site, fix broken prompt
   interception, or update a provider URL pattern or promptPath.
 ---
 
 # Add or Update an AI Provider
 
-PromptVeil uses a declarative JSON catalog at `packages/provider-rules/providers.json` - adding a provider requires zero backend changes.
+PrivaPrompt uses a declarative JSON catalog at `packages/provider-rules/providers.json` - adding a provider requires zero backend changes.
 
 Reference: [docs/add-provider.md](../../../docs/add-provider.md) and `packages/provider-rules/schema/provider.schema.json`.
 

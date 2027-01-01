@@ -2,14 +2,14 @@
 name: add-detection-rule
 description: >-
   Adds, tunes, or fixes sensitive data, PII, or secret detection rules and
-  false-positive guards across PromptVeil's backend and local extension engine.
+  false-positive guards across PrivaPrompt's backend and local extension engine.
   Use when adding an entity type, fixing a missed secret/PII match, or reducing
   false positives in EN or FR.
 ---
 
 # Add or Tune a Detection Rule
 
-Keep PromptVeil's backend scanner and local TypeScript engine aligned when adding or tuning pattern-based entities.
+Keep PrivaPrompt's backend scanner and local TypeScript engine aligned when adding or tuning pattern-based entities.
 
 ## Steps
 

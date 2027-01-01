@@ -20,7 +20,7 @@ from domain.shield.processing.scanner_pool import get_scanner_pool
 from domain.shield.scanners.entity_resources import spacy_models_ready
 from domain.shield.scanners.span_detector import SpanDetector
 
-logger = get_logger("promptveil.api")
+logger = get_logger("privaprompt.api")
 APP_VERSION = "0.1.0"
 
 
@@ -33,7 +33,7 @@ def _warmup_scanners_async() -> None:
 
 
 def create_app(*, span_detector: SpanDetector | None = None, warmup: bool = True) -> FastAPI:
-    """Create the stateless PromptVeil FastAPI application (no auth required)."""
+    """Create the stateless PrivaPrompt FastAPI application (no auth required)."""
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -64,12 +64,12 @@ def create_app(*, span_detector: SpanDetector | None = None, warmup: bool = True
         if warmup:
             threading.Thread(
                 target=_warmup_scanners_async,
-                name="promptveil-scanner-warmup",
+                name="privaprompt-scanner-warmup",
                 daemon=True,
             ).start()
 
         logger.info(
-            "PromptVeil API ready (onnx=%s, ocr=%s, entities=%d)",
+            "PrivaPrompt API ready (onnx=%s, ocr=%s, entities=%d)",
             app.state.onnx_enabled,
             app.state.ocr_available,
             len(served_entities(bundle)),
@@ -80,7 +80,7 @@ def create_app(*, span_detector: SpanDetector | None = None, warmup: bool = True
             get_scanner_pool().close_detector()
 
     app = FastAPI(
-        title="PromptVeil Shield API",
+        title="PrivaPrompt Shield API",
         description="Open-source stateless AI privacy shield (MIT, no auth).",
         version=APP_VERSION,
         lifespan=lifespan,
@@ -99,7 +99,7 @@ def create_app(*, span_detector: SpanDetector | None = None, warmup: bool = True
     @app.get("/", tags=["system"])
     def root() -> dict[str, str]:
         return {
-            "service": "PromptVeil Shield API",
+            "service": "PrivaPrompt Shield API",
             "status": "ok",
             "version": APP_VERSION,
             "health": "/health",

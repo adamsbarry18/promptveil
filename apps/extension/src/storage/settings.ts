@@ -1,4 +1,4 @@
-import type { PromptVeilSettings } from '@/types/storage';
+import type { PrivaPromptSettings } from '@/types/storage';
 
 export const SETTINGS_STORAGE_KEY = 'pv_settings';
 
@@ -6,7 +6,7 @@ const BUILD_DEFAULT_BACKEND_URL = (
   import.meta.env?.VITE_DEFAULT_BACKEND_URL as string | undefined
 )?.trim();
 
-export const DEFAULT_SETTINGS: PromptVeilSettings = {
+export const DEFAULT_SETTINGS: PrivaPromptSettings = {
   engineMode: 'hybrid',
   backendUrl: BUILD_DEFAULT_BACKEND_URL || 'http://localhost:8000',
   globalPausedUntil: null,
@@ -25,9 +25,9 @@ export function normalizeBackendUrl(raw: string): string {
   return `${scheme}://${trimmed}`;
 }
 
-export async function getSettings(): Promise<PromptVeilSettings> {
+export async function getSettings(): Promise<PrivaPromptSettings> {
   const res = await browser.storage.local.get(SETTINGS_STORAGE_KEY);
-  const stored = (res[SETTINGS_STORAGE_KEY] ?? {}) as Partial<PromptVeilSettings>;
+  const stored = (res[SETTINGS_STORAGE_KEY] ?? {}) as Partial<PrivaPromptSettings>;
   return {
     ...DEFAULT_SETTINGS,
     ...stored,
@@ -35,9 +35,9 @@ export async function getSettings(): Promise<PromptVeilSettings> {
   };
 }
 
-export async function saveSettings(patch: Partial<PromptVeilSettings>): Promise<PromptVeilSettings> {
+export async function saveSettings(patch: Partial<PrivaPromptSettings>): Promise<PrivaPromptSettings> {
   const current = await getSettings();
-  const next: PromptVeilSettings = {
+  const next: PrivaPromptSettings = {
     ...current,
     ...patch,
     backendUrl: normalizeBackendUrl(patch.backendUrl ?? current.backendUrl),
@@ -46,11 +46,11 @@ export async function saveSettings(patch: Partial<PromptVeilSettings>): Promise<
   return next;
 }
 
-export async function resetSettings(): Promise<PromptVeilSettings> {
+export async function resetSettings(): Promise<PrivaPromptSettings> {
   await browser.storage.local.set({ [SETTINGS_STORAGE_KEY]: { ...DEFAULT_SETTINGS } });
   return { ...DEFAULT_SETTINGS };
 }
 
-export function isPaused(settings: PromptVeilSettings, now = Date.now()): boolean {
+export function isPaused(settings: PrivaPromptSettings, now = Date.now()): boolean {
   return typeof settings.globalPausedUntil === 'number' && settings.globalPausedUntil > now;
 }

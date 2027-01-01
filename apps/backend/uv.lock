@@ -842,7 +842,7 @@ wheels = [
 ]
 
 [[package]]
-name = "promptveil-backend"
+name = "privaprompt-backend"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

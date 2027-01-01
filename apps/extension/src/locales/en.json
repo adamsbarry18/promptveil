@@ -1,8 +1,8 @@
 {
   "extName": {
-    "message": "PromptVeil - AI Privacy Shield"
+    "message": "PrivaPrompt - AI Privacy Shield"
   },
   "extDescription": {
-    "message": "Open-source AI privacy shield protecting your prompts and files on ChatGPT, Claude, Gemini, Grok, Perplexity, DeepSeek & Mistral."
+    "message": "Open-source AI privacy shield protecting your prompts and files on ChatGPT, Claude, Gemini, Grok, Perplexity, DeepSeek and Mistral."
   }
 }

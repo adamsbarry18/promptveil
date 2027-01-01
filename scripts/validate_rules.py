@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate PromptVeil declarative provider & policy preset JSON catalogs."""
+"""Validate PrivaPrompt declarative provider & policy preset JSON catalogs."""
 
 from __future__ import annotations
 

@@ -190,7 +190,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          STAGE_DIR="/tmp/promptveil-hf-stage"
+          STAGE_DIR="/tmp/privaprompt-hf-stage"
           rm -rf "${STAGE_DIR}"
           mkdir -p "${STAGE_DIR}"
 
@@ -230,7 +230,7 @@ jobs:
           SHORT_SHA: ${{ needs.validate-backend.outputs.short_sha }}
         run: |
           set -euo pipefail
-          STAGE_DIR="/tmp/promptveil-hf-stage"
+          STAGE_DIR="/tmp/privaprompt-hf-stage"
           SPACE_DIR="/tmp/hf-space"
           rm -rf "${SPACE_DIR}"
 

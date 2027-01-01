@@ -16,7 +16,7 @@ describe('normalizeBackendUrl', () => {
 
   it('uses https:// for bare remote hostnames', () => {
     expect(normalizeBackendUrl('shield.example.com')).toBe('https://shield.example.com');
-    expect(normalizeBackendUrl('api.promptveil.io/v1///')).toBe('https://api.promptveil.io/v1');
+    expect(normalizeBackendUrl('api.privaprompt.io/v1///')).toBe('https://api.privaprompt.io/v1');
   });
 
   it('preserves explicit http and https schemes and trims trailing slashes', () => {

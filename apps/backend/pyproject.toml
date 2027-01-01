@@ -3,9 +3,9 @@ requires = ["setuptools>=82", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "promptveil-backend"
+name = "privaprompt-backend"
 version = "1.0.2"
-description = "PromptVeil stateless FastAPI AI privacy shield (MIT, no auth)"
+description = "PrivaPrompt stateless FastAPI AI privacy shield (MIT, no auth)"
 readme = "README.md"
 license = "MIT"
 authors = [{ name = "Adams" }]
@@ -36,9 +36,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/adamsbarry18/promptveil"
-Repository = "https://github.com/adamsbarry18/promptveil"
-Issues = "https://github.com/adamsbarry18/promptveil/issues"
+Homepage = "https://github.com/adamsbarry18/privaprompt"
+Repository = "https://github.com/adamsbarry18/privaprompt"
+Issues = "https://github.com/adamsbarry18/privaprompt/issues"
 
 [project.optional-dependencies]
 onnx = [

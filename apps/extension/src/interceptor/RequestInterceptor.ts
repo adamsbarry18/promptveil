@@ -162,7 +162,7 @@ function resolveAnalysisOutcome(
 
 function blockedPayloadJson(reason: string): string {
   return JSON.stringify({
-    error: 'Request stopped by PromptVeil',
+    error: 'Request stopped by PrivaPrompt',
     reason,
   });
 }
@@ -543,8 +543,8 @@ export class RequestInterceptor {
 
 export function bootstrapMainWorldInterceptor(): void {
   const w = window as unknown as Record<string, unknown>;
-  if (w.__promptVeilInterceptorInstalled) return;
-  w.__promptVeilInterceptorInstalled = true;
+  if (w.__privaPromptInterceptorInstalled) return;
+  w.__privaPromptInterceptorInstalled = true;
 
   const initialNonce = document.documentElement?.getAttribute(INTERCEPTOR_NONCE_ATTR) || '';
   if (initialNonce) {
@@ -562,8 +562,8 @@ export function bootstrapInterceptor(): void {
   if (!nonce) return;
 
   const w = window as unknown as Record<string, unknown>;
-  if (w.__promptVeilInterceptorInstalled) return;
-  w.__promptVeilInterceptorInstalled = true;
+  if (w.__privaPromptInterceptorInstalled) return;
+  w.__privaPromptInterceptorInstalled = true;
 
   new RequestInterceptor(nonce).install();
 }

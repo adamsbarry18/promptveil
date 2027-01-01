@@ -1,4 +1,4 @@
-"""Core settings for the unified PromptVeil FastAPI shield backend."""
+"""Core settings for the unified PrivaPrompt FastAPI shield backend."""
 
 from __future__ import annotations
 

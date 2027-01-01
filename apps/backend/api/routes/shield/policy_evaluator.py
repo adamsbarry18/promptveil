@@ -1,4 +1,4 @@
-"""Stateless policy compilation and decision evaluation for PromptVeil."""
+"""Stateless policy compilation and decision evaluation for PrivaPrompt."""
 
 from __future__ import annotations
 

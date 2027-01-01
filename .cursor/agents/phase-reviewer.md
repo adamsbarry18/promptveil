@@ -3,7 +3,7 @@ name: phase-reviewer
 description: >-
   Reviews exactly one phase of a plan under .cursor/phased-plans/. Invoke with
   phase id + plan filename (e.g. P0 my-feature.md). Audits diff against Scope,
-  product-surface hygiene, and PromptVeil privacy/quality gates. Persists
+  product-surface hygiene, and PrivaPrompt privacy/quality gates. Persists
   Verdict, Checklist, and Request changes into the plan file.
 ---
 
