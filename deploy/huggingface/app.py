@@ -29,6 +29,7 @@ os.environ.setdefault("HF_HOME", str(HF_DIR))
 os.environ.setdefault("HF_HUB_CACHE", str(HF_DIR / "hub"))
 os.environ.setdefault("HUGGINGFACE_HUB_CACHE", str(HF_DIR / "hub"))
 os.environ.setdefault("ENABLE_ONNX", "false")
+os.environ["GRADIO_SSR_MODE"] = "False"
 
 for path in (str(BASE_DIR), str(SPACY_DIR)):
     if path not in sys.path:
@@ -122,7 +123,12 @@ def _attach_promptveil_routes(gradio_app: Any) -> None:
     router.include_router(shield_router, prefix="/api/v1/shield", tags=["shield"])
 
     # Prepend custom API routes so they take precedence over Gradio's catch-all routes.
-    gradio_app.router.routes[0:0] = list(router.routes)
+    prepended = list(router.routes)
+    gradio_app.router.routes[0:0] = prepended
+    logger.info(
+        "Mounted PromptVeil routes: %s",
+        sorted({getattr(route, "path", "") for route in prepended if getattr(route, "path", "")}),
+    )
 
 
 def _status_ping() -> str:
@@ -160,8 +166,13 @@ with gr.Blocks(title="PromptVeil Backend") as demo:
     status_btn.click(fn=_status_ping, outputs=status_out)
 
 if __name__ == "__main__":
-    # Let Gradio/ZeroGPU manage server binding natively, then prepend PromptVeil API routes.
-    gradio_app, _, _ = demo.launch(server_name="0.0.0.0", prevent_thread_lock=True)  # nosec B104
+    # Let Gradio/ZeroGPU manage server binding natively with SSR disabled so FastAPI
+    # routes (/health, /api/v1/shield/*) return JSON directly without Node SSR interception.
+    gradio_app, _, _ = demo.launch(
+        server_name="0.0.0.0",  # nosec B104
+        prevent_thread_lock=True,
+        ssr_mode=False,
+    )
     _init_shield_state(gradio_app.state)
     _attach_promptveil_routes(gradio_app)
     demo.block_thread()
