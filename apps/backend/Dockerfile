@@ -1,4 +1,4 @@
-FROM python:3.12-slim-trixie
+FROM python:3.15-slim-trixie
 
 ENV NLTK_DATA=/usr/local/nltk_data
 ENV SPACY_MODEL_DIR=/data/models/spacy
