@@ -1,0 +1,473 @@
+name: Deploy Backend
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch, tag, or commit SHA to deploy"
+        required: true
+        type: string
+        default: main
+      deploy_huggingface:
+        description: "Sync backend to Hugging Face Spaces"
+        required: false
+        type: boolean
+        default: true
+      publish_docker:
+        description: "Build and push backend Docker image to GHCR (with SBOM & provenance)"
+        required: false
+        type: boolean
+        default: true
+      verify_health:
+        description: "Poll Hugging Face Space status and /health after push"
+        required: false
+        type: boolean
+        default: true
+      skip_checks:
+        description: "Skip backend lint/type/security/test gate (only for already-validated commits)"
+        required: false
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      ref:
+        description: "Branch, tag, or commit SHA to deploy"
+        required: true
+        type: string
+      deploy_huggingface:
+        description: "Sync backend to Hugging Face Spaces"
+        required: false
+        type: boolean
+        default: true
+      publish_docker:
+        description: "Build and push backend Docker image to GHCR (with SBOM & provenance)"
+        required: false
+        type: boolean
+        default: true
+      verify_health:
+        description: "Poll Hugging Face Space status and /health after push"
+        required: false
+        type: boolean
+        default: true
+      skip_checks:
+        description: "Skip backend lint/type/security/test gate (only for already-validated commits)"
+        required: false
+        type: boolean
+        default: false
+      docker_tag:
+        description: "Optional extra Docker tag (e.g. v1.0.3)"
+        required: false
+        type: string
+        default: ""
+
+concurrency:
+  group: deploy-backend-${{ inputs.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  validate-backend:
+    name: Validate backend target
+    runs-on: ubuntu-latest
+    outputs:
+      commit_sha: ${{ steps.meta.outputs.commit_sha }}
+      short_sha: ${{ steps.meta.outputs.short_sha }}
+      is_main: ${{ steps.meta.outputs.is_main }}
+    steps:
+      - name: Guard target selection
+        shell: bash
+        env:
+          DEPLOY_HF: ${{ inputs.deploy_huggingface }}
+          PUBLISH_DOCKER: ${{ inputs.publish_docker }}
+        run: |
+          set -euo pipefail
+          if [[ "${DEPLOY_HF}" != "true" && "${PUBLISH_DOCKER}" != "true" ]]; then
+            echo "::error::At least one of deploy_huggingface or publish_docker must be true."
+            exit 1
+          fi
+
+      - name: Checkout target ref
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+
+      - name: Resolve commit metadata
+        id: meta
+        shell: bash
+        env:
+          TARGET_REF: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          commit_sha="$(git rev-parse HEAD)"
+          short_sha="$(git rev-parse --short=7 HEAD)"
+          is_main="false"
+          if [[ "${TARGET_REF}" == "main" ]]; then
+            is_main="true"
+          elif git rev-parse --verify origin/main >/dev/null 2>&1; then
+            if [[ "${commit_sha}" == "$(git rev-parse origin/main)" ]]; then
+              is_main="true"
+            fi
+          fi
+          echo "commit_sha=${commit_sha}" >> "$GITHUB_OUTPUT"
+          echo "short_sha=${short_sha}" >> "$GITHUB_OUTPUT"
+          echo "is_main=${is_main}" >> "$GITHUB_OUTPUT"
+          echo "Resolved target ${TARGET_REF} -> ${commit_sha} (is_main=${is_main})"
+
+      - name: Install backend system libs
+        if: ${{ !inputs.skip_checks }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libmagic1 \
+            poppler-utils \
+            tesseract-ocr \
+            tesseract-ocr-eng \
+            tesseract-ocr-fra
+
+      - name: Setup uv & Python 3.12
+        if: ${{ !inputs.skip_checks }}
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: apps/backend/pyproject.toml
+
+      - name: Run backend lint, type, security & test checks
+        if: ${{ !inputs.skip_checks }}
+        shell: bash
+        working-directory: apps/backend
+        run: |
+          set -euo pipefail
+          uv sync --group dev
+          uv run ruff check api core domain/shield/engines tests
+          uv run mypy api core domain/shield/engines
+          uv run bandit -c pyproject.toml -r api core domain/shield/engines -ll
+          uv run pytest -q
+
+      - name: Check Hugging Face entrypoint syntax
+        if: ${{ !inputs.skip_checks }}
+        shell: bash
+        run: python3 -m py_compile deploy/huggingface/app.py
+
+  deploy-huggingface:
+    name: Deploy to Hugging Face Spaces
+    needs: [validate-backend]
+    if: inputs.deploy_huggingface
+    runs-on: ubuntu-latest
+    environment: huggingface-space
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout validated commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.validate-backend.outputs.commit_sha }}
+
+      - name: Validate Hugging Face configuration
+        shell: bash
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE_REPO: ${{ vars.HF_SPACE_REPO }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${HF_TOKEN}" ]]; then
+            echo "::error::Missing secret HF_TOKEN in GitHub Environment 'huggingface-space'. Create a fine-grained Write token at https://huggingface.co/settings/tokens."
+            exit 1
+          fi
+          if [[ -z "${HF_SPACE_REPO}" ]]; then
+            echo "::error::Missing variable HF_SPACE_REPO in GitHub Environment 'huggingface-space' (expected format: <username>/<space-name>)."
+            exit 1
+          fi
+          if [[ ! "${HF_SPACE_REPO}" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]]; then
+            echo "::error::Invalid HF_SPACE_REPO '${HF_SPACE_REPO}'. Expected format: <username>/<space-name>."
+            exit 1
+          fi
+
+      - name: Prepare clean staging bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          STAGE_DIR="/tmp/promptveil-hf-stage"
+          rm -rf "${STAGE_DIR}"
+          mkdir -p "${STAGE_DIR}"
+
+          for item in api configs core domain scripts pyproject.toml openapi.json; do
+            cp -R "apps/backend/${item}" "${STAGE_DIR}/${item}"
+          done
+
+          # Strip caches, bytecode, local environments, and secrets from staged tree.
+          find "${STAGE_DIR}" \( \
+            -name "__pycache__" -o \
+            -name ".pytest_cache" -o \
+            -name ".mypy_cache" -o \
+            -name ".ruff_cache" -o \
+            -name "*.egg-info" -o \
+            -name ".venv" \
+          \) -prune -exec rm -rf {} +
+          find "${STAGE_DIR}" \( \
+            -name "*.pyc" -o \
+            -name "*.pyo" -o \
+            -name ".env" -o \
+            -name ".env.*" \
+          \) -delete
+
+          for file in README.md app.py packages.txt requirements.txt; do
+            cp "deploy/huggingface/${file}" "${STAGE_DIR}/${file}"
+          done
+
+          echo "Prepared staging bundle in ${STAGE_DIR}:"
+          ls -la "${STAGE_DIR}"
+
+      - name: Sync staging bundle to Hugging Face Space
+        id: sync
+        shell: bash
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE_REPO: ${{ vars.HF_SPACE_REPO }}
+          SHORT_SHA: ${{ needs.validate-backend.outputs.short_sha }}
+        run: |
+          set -euo pipefail
+          STAGE_DIR="/tmp/promptveil-hf-stage"
+          SPACE_DIR="/tmp/hf-space"
+          rm -rf "${SPACE_DIR}"
+
+          AUTH_B64="$(printf 'hf:%s' "${HF_TOKEN}" | base64 | tr -d '\n')"
+          echo "::add-mask::${AUTH_B64}"
+          EXTRA_HEADER="AUTHORIZATION: basic ${AUTH_B64}"
+
+          git -c "http.https://huggingface.co/.extraheader=${EXTRA_HEADER}" \
+            clone --depth 1 "https://huggingface.co/spaces/${HF_SPACE_REPO}" "${SPACE_DIR}"
+
+          # Preserve sdk_version managed by Hugging Face Spaces if not already present.
+          python3 - "${SPACE_DIR}/README.md" "${STAGE_DIR}/README.md" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          existing_readme = Path(sys.argv[1])
+          staged_readme = Path(sys.argv[2])
+
+          if existing_readme.is_file() and staged_readme.is_file():
+              existing_text = existing_readme.read_text(encoding="utf-8")
+              staged_text = staged_readme.read_text(encoding="utf-8")
+              match = re.search(r"^sdk_version:\s*.+$", existing_text, flags=re.MULTILINE)
+              if match and not re.search(r"^sdk_version:\s*", staged_text, flags=re.MULTILINE):
+                  sdk_line = match.group(0)
+                  updated, count = re.subn(
+                      r"^(sdk:\s*gradio\s*)$",
+                      rf"\1\n{sdk_line}",
+                      staged_text,
+                      count=1,
+                      flags=re.MULTILINE,
+                  )
+                  if count == 1:
+                      staged_readme.write_text(updated, encoding="utf-8")
+                      print(f"Preserved {sdk_line} from remote Space README.md")
+          PY
+
+          rsync -a --delete --exclude='.git' --exclude='.gitattributes' "${STAGE_DIR}/" "${SPACE_DIR}/"
+
+          cd "${SPACE_DIR}"
+          if [[ -z "$(git status --porcelain)" ]]; then
+            echo "No changes detected compared to remote Space ${HF_SPACE_REPO}."
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore(deploy): sync backend (${SHORT_SHA})"
+          git -c "http.https://huggingface.co/.extraheader=${EXTRA_HEADER}" \
+            push origin HEAD:main
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Verify Space status and /health endpoint
+        id: health
+        if: ${{ inputs.verify_health }}
+        shell: bash
+        env:
+          HF_SPACE_REPO: ${{ vars.HF_SPACE_REPO }}
+          HF_SPACE_URL_OVERRIDE: ${{ vars.HF_SPACE_URL }}
+          PUSHED: ${{ steps.sync.outputs.pushed }}
+        run: |
+          set -euo pipefail
+          SPACE_URL="$(python3 - "${HF_SPACE_REPO}" "${HF_SPACE_URL_OVERRIDE}" <<'PY'
+          import re
+          import sys
+
+          repo = sys.argv[1].strip()
+          override = sys.argv[2].strip().rstrip("/")
+          if override:
+              print(override)
+          else:
+              slug = re.sub(r"[^a-z0-9-]+", "-", repo.lower()).strip("-")
+              print(f"https://{slug}.hf.space")
+          PY
+          )"
+          LOGS_URL="https://huggingface.co/spaces/${HF_SPACE_REPO}?logs=container"
+          echo "space_url=${SPACE_URL}" >> "$GITHUB_OUTPUT"
+          echo "Checking Space ${HF_SPACE_REPO} at ${SPACE_URL}/health"
+
+          if [[ "${PUSHED}" == "true" ]]; then
+            echo "Waiting 20s for Hugging Face to trigger rebuild..."
+            sleep 20
+          fi
+
+          health_status="timeout"
+          health_json=""
+
+          for attempt in $(seq 1 16); do
+            stage="$(
+              curl -fsS --max-time 10 "https://huggingface.co/api/spaces/${HF_SPACE_REPO}" \
+                | python3 -c "import json, sys; data = json.load(sys.stdin); print((data.get('runtime') or {}).get('stage', 'UNKNOWN'))" \
+                || echo "UNKNOWN"
+            )"
+            echo "[Attempt ${attempt}/16] Space runtime stage: ${stage}"
+
+            if [[ "${stage}" == "BUILD_ERROR" || "${stage}" == "RUNTIME_ERROR" ]]; then
+              echo "::error::Hugging Face Space entered ${stage}. Inspect logs: ${LOGS_URL}"
+              exit 1
+            fi
+
+            response="$(curl -sS --max-time 15 -w $'\n%{http_code}' "${SPACE_URL}/health" || true)"
+            http_code="${response##*$'\n'}"
+            body="${response%$'\n'*}"
+
+            if [[ "${http_code}" == "200" ]]; then
+              if BODY="${body}" python3 -c "import json, os, sys; d = json.loads(os.environ['BODY']); sys.exit(0 if d.get('status') == 'ok' else 1)"; then
+                echo "Health check passed (HTTP 200): ${body}"
+                health_status="ok"
+                health_json="${body}"
+                break
+              fi
+            fi
+
+            sleep 15
+          done
+
+          echo "health_status=${health_status}" >> "$GITHUB_OUTPUT"
+          if [[ "${health_status}" == "ok" ]]; then
+            echo "health_json=${health_json}" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Space did not return status=ok within ~4 minutes. Check container logs: ${LOGS_URL}"
+          fi
+
+      - name: Write Hugging Face deployment summary
+        if: always()
+        shell: bash
+        env:
+          HF_SPACE_REPO: ${{ vars.HF_SPACE_REPO }}
+          HF_SPACE_URL_OVERRIDE: ${{ vars.HF_SPACE_URL }}
+          COMMIT_SHA: ${{ needs.validate-backend.outputs.commit_sha }}
+          PUSHED: ${{ steps.sync.outputs.pushed }}
+          HEALTH_STATUS: ${{ steps.health.outputs.health_status }}
+          HEALTH_JSON: ${{ steps.health.outputs.health_json }}
+          SPACE_URL: ${{ steps.health.outputs.space_url }}
+        run: |
+          RESOLVED_URL="${SPACE_URL}"
+          if [[ -z "${RESOLVED_URL}" && -n "${HF_SPACE_URL_OVERRIDE}" ]]; then
+            RESOLVED_URL="${HF_SPACE_URL_OVERRIDE%/}"
+          elif [[ -z "${RESOLVED_URL}" && -n "${HF_SPACE_REPO}" ]]; then
+            RESOLVED_URL="$(python3 -c 'import re, sys; print("https://" + re.sub(r"[^a-z0-9-]+", "-", sys.argv[1].lower()).strip("-") + ".hf.space")' "${HF_SPACE_REPO}")"
+          fi
+          {
+            echo "## Hugging Face Spaces Deployment"
+            echo ""
+            echo "- **Space**: \`${HF_SPACE_REPO}\`"
+            if [[ -n "${RESOLVED_URL}" ]]; then
+              echo "- **URL**: ${RESOLVED_URL}"
+            fi
+            echo "- **Commit**: \`${COMMIT_SHA}\`"
+            echo "- **Pushed**: \`${PUSHED:-unknown}\`"
+            if [[ -n "${HEALTH_STATUS}" ]]; then
+              echo "- **Health Check**: \`${HEALTH_STATUS}\`"
+            fi
+            if [[ -n "${HEALTH_JSON}" ]]; then
+              echo ""
+              echo "\`\`\`json"
+              echo "${HEALTH_JSON}"
+              echo "\`\`\`"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  publish-docker:
+    name: Build & push backend image to GHCR
+    needs: [validate-backend]
+    if: inputs.publish_docker
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Checkout validated commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.validate-backend.outputs.commit_sha }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Compute lowercase GHCR tags
+        id: meta
+        shell: bash
+        env:
+          TARGET_REF: ${{ inputs.ref }}
+          COMMIT_SHA: ${{ needs.validate-backend.outputs.commit_sha }}
+          IS_MAIN: ${{ needs.validate-backend.outputs.is_main }}
+          DOCKER_TAG: ${{ inputs.docker_tag }}
+        run: |
+          set -euo pipefail
+          repo_lower="${GITHUB_REPOSITORY,,}"
+          image="ghcr.io/${repo_lower}/backend"
+          tags="${image}:${COMMIT_SHA}"
+          if [[ "${TARGET_REF}" == "main" || "${IS_MAIN}" == "true" ]]; then
+            tags="${tags},${image}:latest"
+          elif [[ "${TARGET_REF}" == "dev" ]]; then
+            tags="${tags},${image}:dev"
+          fi
+          if [[ -n "${DOCKER_TAG}" ]]; then
+            tags="${tags},${image}:${DOCKER_TAG}"
+          fi
+          echo "tags=${tags}" >> "$GITHUB_OUTPUT"
+          echo "image=${image}" >> "$GITHUB_OUTPUT"
+
+      - name: Build, push, and attest backend image
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ./apps/backend
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          sbom: true
+          provenance: mode=max
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      - name: Write Docker deployment summary
+        shell: bash
+        env:
+          IMAGE: ${{ steps.meta.outputs.image }}
+          TAGS: ${{ steps.meta.outputs.tags }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          {
+            echo "## Backend Docker Image Published"
+            echo ""
+            echo "- **Image**: \`${IMAGE}\`"
+            echo "- **Digest**: \`${DIGEST}\`"
+            echo "- **Tags**: \`${TAGS}\`"
+            echo "- **Attestations**: SBOM + Provenance (mode=max)"
+          } >> "$GITHUB_STEP_SUMMARY"
