@@ -2,13 +2,13 @@
 title: PromptVeil Backend
 emoji: 🛡️
 colorFrom: indigo
-colorTo: cyan
+colorTo: blue
 sdk: gradio
 python_version: "3.12"
 app_file: app.py
 pinned: false
 license: mit
-short_description: Stateless AI privacy shield API (Presidio, OCR, PDF/DOCX/XLSX)
+short_description: Stateless AI privacy shield API (Presidio, OCR, PDF/DOCX)
 ---
 
 # PromptVeil Backend (Demo Space)

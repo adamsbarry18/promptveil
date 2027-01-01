@@ -76,7 +76,8 @@ Ideal for sharing a **free public demo URL** so testers can try PDF/DOCX/XLSX/OC
    cp -r apps/backend/. /tmp/hf-promptveil/
    cp deploy/huggingface/README.md deploy/huggingface/packages.txt deploy/huggingface/requirements.txt deploy/huggingface/app.py /tmp/hf-promptveil/
    cd /tmp/hf-promptveil
-   rm -rf .venv .env .pytest_cache .mypy_cache .ruff_cache __pycache__ Dockerfile
+   rm -rf .venv .env .pytest_cache .mypy_cache .ruff_cache Dockerfile *.egg-info tests
+   find . -name '__pycache__' -exec rm -rf {} +
    git add .
    git commit -m "feat: deploy PromptVeil backend"
    git push
