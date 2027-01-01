@@ -60,26 +60,27 @@ ENABLE_ONNX=true uv run --directory apps/backend python scripts/download_models.
 ENABLE_ONNX=true make dev-backend
 ```
 
-## Mode 5: Free Cloud Demo on Hugging Face Spaces (Docker, 16 GB RAM)
+## Mode 5: Free Cloud Demo on Hugging Face Spaces (Gradio SDK + FastAPI, 0 €)
 
-Ideal for sharing a **free public demo URL** so testers can try PDF/DOCX/XLSX/OCR analysis without running Docker locally (no credit card required).
+Ideal for sharing a **free public demo URL** so testers can try PDF/DOCX/XLSX/OCR analysis without running Docker locally (no credit card required — Hugging Face's Docker SDK requires a paid plan, so this template uses the **free Gradio SDK** with FastAPI mounted alongside it).
 
 > **Important:** Use public demo instances with **fictional test data only**. Keep `http://localhost:8000` as the default in the extension.
 
 1. Create a new Space on <https://huggingface.co/new-space>:
-   - **SDK:** `Docker` (Blank template)
-   - **Hardware:** `CPU basic` (free — 2 vCPU, 16 GB RAM)
-2. Clone your Space repo and copy `apps/backend` plus the Space metadata README:
+   - **SDK:** `Gradio` (`Blank` template — free)
+   - **Hardware:** `CPU Basic` (free; or default free tier if `CPU Basic` is locked)
+   - **Visibility:** `Public`
+2. Clone your Space repo and copy `apps/backend` plus the Hugging Face template files:
    ```bash
    git clone https://huggingface.co/spaces/<YOUR_HF_USERNAME>/promptveil-backend /tmp/hf-promptveil
    cp -r apps/backend/. /tmp/hf-promptveil/
-   cp deploy/huggingface/README.md /tmp/hf-promptveil/README.md
+   cp deploy/huggingface/README.md deploy/huggingface/packages.txt deploy/huggingface/requirements.txt deploy/huggingface/app.py /tmp/hf-promptveil/
    cd /tmp/hf-promptveil
-   rm -rf .venv .env .pytest_cache .mypy_cache .ruff_cache __pycache__
+   rm -rf .venv .env .pytest_cache .mypy_cache .ruff_cache __pycache__ Dockerfile
    git add .
    git commit -m "feat: deploy PromptVeil backend"
    git push
    ```
 3. Once built, verify `https://<YOUR_HF_USERNAME>-promptveil-backend.hf.space/health`.
 4. Testers can paste that HTTPS URL in the extension popup under **System → Settings → Analysis server URL**.
-5. *(Optional)* To enable contextual AI detection (ONNX INT8), set the Space variable `ENABLE_ONNX=true` under **Settings → Variables and secrets**.
+5. *(Optional)* To enable contextual AI detection (ONNX INT8), uncomment the ONNX packages in `requirements.txt` and set the Space variable `ENABLE_ONNX=true` under **Settings → Variables and secrets**.
