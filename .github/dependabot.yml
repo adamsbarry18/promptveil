@@ -10,9 +10,10 @@ updates:
       timezone: "UTC"
     commit-message:
       prefix: "deps(extension)"
-    labels:
-      - "dependencies"
-      - "extension"
+    ignore:
+      - dependency-name: "typescript"
+        update-types:
+          - "version-update:semver-major"
     groups:
       minor-and-patch:
         applies-to: version-updates
@@ -30,9 +31,6 @@ updates:
       timezone: "UTC"
     commit-message:
       prefix: "deps(backend)"
-    labels:
-      - "dependencies"
-      - "backend"
     groups:
       minor-and-patch:
         applies-to: version-updates
@@ -50,9 +48,11 @@ updates:
       timezone: "UTC"
     commit-message:
       prefix: "deps(docker)"
-    labels:
-      - "dependencies"
-      - "docker"
+    ignore:
+      - dependency-name: "python"
+        update-types:
+          - "version-update:semver-minor"
+          - "version-update:semver-major"
 
   - package-ecosystem: "github-actions"
     directories:
@@ -66,9 +66,6 @@ updates:
       timezone: "UTC"
     commit-message:
       prefix: "deps(ci)"
-    labels:
-      - "dependencies"
-      - "ci"
     groups:
       actions:
         patterns:

@@ -1,0 +1,33 @@
+name: Request a new AI provider
+description: Ask to add built-in support for another generative AI web platform.
+title: "[Provider]: "
+labels: ["enhancement"]
+body:
+  - type: input
+    id: provider_name
+    attributes:
+      label: Provider name
+      placeholder: e.g. Poe, Cohere Coral, Le Chat
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Website URL / domain(s)
+      placeholder: e.g. https://poe.com
+    validations:
+      required: true
+  - type: checkboxes
+    id: protection_scope
+    attributes:
+      label: What needs protection?
+      options:
+        - label: Prompt text submissions
+          required: false
+        - label: File / image uploads
+          required: false
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Optional notes such as request endpoints, payload fields, or editor behavior (please exclude any tokens or cookies).
