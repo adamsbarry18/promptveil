@@ -1,7 +1,7 @@
 {
   "name": "promptveil-extension",
   "description": "PromptVeil - Open-source AI privacy shield for Chrome, Edge, and Firefox",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "keywords": [
     "browser-extension",
     "chrome-extension",
