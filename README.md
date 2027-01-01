@@ -9,7 +9,45 @@ PromptVeil protects users from accidentally leaking sensitive data (PII, API key
 - **Everything in the extension popup** - manage rules, AI providers, hybrid/local mode, theme, language, and metadata-only activity directly from the popup.
 - **Hybrid engine**:
   - **Local mode (instant, zero server)**: built-in TypeScript DLP engine runs directly in your browser in `< 5 ms`.
-  - **Hybrid / FastAPI mode (default `http://localhost:8000`)**: single unified FastAPI container adding Presidio NER, **file analysis & redaction** (PDF, XLSX/CSV, TXT/MD/JSON, PNG/JPEG/WEBP OCR) with SSE streaming, and **optional in-process ONNX INT8 Privacy Filter** (`ENABLE_ONNX=true`) for contextual detection of free-form names, addresses, and dates. Auto-falls back gracefully when unavailable.
+  - **Hybrid / FastAPI mode (default `http://localhost:8000`)**: single unified FastAPI container adding Presidio NER, **file analysis & redaction** (PDF, DOCX, XLSX/CSV, TXT/MD/JSON, PNG/JPEG/WEBP OCR) with SSE streaming, and **optional in-process ONNX INT8 Privacy Filter** (`ENABLE_ONNX=true`) for contextual detection of free-form names, addresses, and dates. Auto-falls back gracefully when unavailable.
+
+## Try It / Live Demo
+
+### 1. Download the Browser Extension (`v1.0.1`)
+
+Grab the latest pre-built bundle from [**GitHub Releases (`v1.0.1`)**](https://github.com/adamsbarry18/promptveil/releases/latest):
+
+- **Chrome**: `promptveil-extension-1.0.1-chrome.zip` (unzip → `chrome://extensions` → Developer mode → *Load unpacked*)
+- **Edge**: `promptveil-extension-1.0.1-edge.zip` (unzip → `edge://extensions` → Developer mode → *Load unpacked*)
+- **Firefox**: `promptveil-extension-1.0.1-firefox.zip` (`about:debugging` → *This Firefox* → *Load Temporary Add-on*)
+
+Prompt protection works immediately out of the box in **Local mode** — no server required.
+
+### 2. Run the Analysis Backend Locally (1 Command, GHCR)
+
+To enable **PDF / DOCX / XLSX / OCR** file analysis and Presidio on your own machine:
+
+```bash
+docker run -p 8000:8000 ghcr.io/adamsbarry18/promptveil/backend:latest
+```
+
+### 3. Optional Public Demo Server *(Fictional Data Only)*
+
+Want to test file & OCR redaction without running Docker? Paste this URL into **PromptVeil → System → Settings → Analysis server URL** and click **Test**:
+
+- **Demo URL**: `https://adams21-promptveil-backend.hf.space` ([health check](https://adams21-promptveil-backend.hf.space/health))
+
+> **Privacy note:** Free Spaces sleep after inactivity (first request takes ~20–30 s to wake up). Never send real personal, financial, or confidential documents to a public demo server — use fictional test files or self-host locally.
+
+### Screenshots
+
+| Prompt Protection | File & OCR Redaction |
+| :---: | :---: |
+| ![Prompt protection modal](docs/assets/store/01-prompt-protection-modal.png) | ![File and OCR redaction modal](docs/assets/store/02-file-redaction-modal.png) |
+| **Shield Popup** | **Detection Rules** |
+| ![Shield popup](docs/assets/store/03-popup-shield.png) | ![Rules popup](docs/assets/store/04-popup-rules.png) |
+| **7+ AI Platforms** | **Metadata-Only Activity** |
+| ![Providers popup](docs/assets/store/05-popup-providers.png) | ![Activity popup](docs/assets/store/06-popup-activity.png) |
 
 ## Monorepo Layout
 
