@@ -1,7 +1,7 @@
 {
   "name": "privaprompt-extension",
   "description": "PrivaPrompt - Open-source AI privacy shield for Chrome, Edge, and Firefox",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "keywords": [
     "browser-extension",
     "chrome-extension",
