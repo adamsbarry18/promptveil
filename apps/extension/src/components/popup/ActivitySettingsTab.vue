@@ -181,7 +181,7 @@ import type {
   ActivityEntry,
   EngineMode,
   LocalePreference,
-  PromptVeilSettings,
+  PrivaPromptSettings,
   ThemePreference,
 } from '@/types/storage';
 import PvBadge from '@/components/ui/PvBadge.vue';
@@ -189,13 +189,13 @@ import PvButton from '@/components/ui/PvButton.vue';
 import PvCard from '@/components/ui/PvCard.vue';
 
 const props = defineProps<{
-  settings: PromptVeilSettings;
+  settings: PrivaPromptSettings;
   history: ActivityEntry[];
   health: BackendHealthStatus | null;
 }>();
 
 const emit = defineEmits<{
-  updateSettings: [patch: Partial<PromptVeilSettings>];
+  updateSettings: [patch: Partial<PrivaPromptSettings>];
   clearHistory: [];
   refreshHealth: [url?: string];
   exportConfig: [];
@@ -220,7 +220,7 @@ watch(
   },
 );
 
-function updateSetting(patch: Partial<PromptVeilSettings>): void {
+function updateSetting(patch: Partial<PrivaPromptSettings>): void {
   emit('updateSettings', patch);
 }
 

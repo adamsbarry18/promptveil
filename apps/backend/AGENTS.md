@@ -1,6 +1,6 @@
 # Backend (`apps/backend`) - Agent Instructions
 
-Stateless, authentication-free, single-process FastAPI backend for PromptVeil.
+Stateless, authentication-free, single-process FastAPI backend for PrivaPrompt.
 
 ## Architecture Map
 

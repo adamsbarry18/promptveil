@@ -1,6 +1,6 @@
 # Adding a New AI Provider
 
-PromptVeil uses a declarative JSON catalog at `packages/provider-rules/providers.json`. Adding a provider requires zero backend changes.
+PrivaPrompt uses a declarative JSON catalog at `packages/provider-rules/providers.json`. Adding a provider requires zero backend changes.
 
 ## 1. Edit `packages/provider-rules/providers.json`
 

@@ -1,4 +1,4 @@
-"""Calibration math helpers (inlined for standalone PromptVeil backend)."""
+"""Calibration math helpers (inlined for standalone PrivaPrompt backend)."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-name: "Publish PromptVeil Extension to Stores"
+name: "Publish PrivaPrompt Extension to Stores"
 description: "Downloads release ZIPs, verifies SHA-256 checksums, and submits to Chrome Web Store, Microsoft Edge Add-ons, and/or Firefox AMO via `wxt submit`."
 
 inputs:

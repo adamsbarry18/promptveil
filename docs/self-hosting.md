@@ -1,6 +1,6 @@
 # Self-Hosting Guide
 
-PromptVeil ships as a simple 2-app monorepo (`apps/extension` + `apps/backend`). Pick the mode that fits your machine:
+PrivaPrompt ships as a simple 2-app monorepo (`apps/extension` + `apps/backend`). Pick the mode that fits your machine:
 
 ## Mode 1: Extension Only (Zero Server)
 
@@ -72,16 +72,16 @@ Ideal for sharing a **free public demo URL** so testers can try PDF/DOCX/XLSX/OC
    - **Visibility:** `Public`
 2. Clone your Space repo and copy `apps/backend` plus the Hugging Face template files:
    ```bash
-   git clone https://huggingface.co/spaces/<YOUR_HF_USERNAME>/promptveil-backend /tmp/hf-promptveil
-   cp -r apps/backend/. /tmp/hf-promptveil/
-   cp deploy/huggingface/README.md deploy/huggingface/packages.txt deploy/huggingface/requirements.txt deploy/huggingface/app.py /tmp/hf-promptveil/
-   cd /tmp/hf-promptveil
+   git clone https://huggingface.co/spaces/<YOUR_HF_USERNAME>/privaprompt-backend /tmp/hf-privaprompt
+   cp -r apps/backend/. /tmp/hf-privaprompt/
+   cp deploy/huggingface/README.md deploy/huggingface/packages.txt deploy/huggingface/requirements.txt deploy/huggingface/app.py /tmp/hf-privaprompt/
+   cd /tmp/hf-privaprompt
    rm -rf .venv .env .pytest_cache .mypy_cache .ruff_cache Dockerfile *.egg-info tests
    find . -name '__pycache__' -exec rm -rf {} +
    git add .
-   git commit -m "feat: deploy PromptVeil backend"
+   git commit -m "feat: deploy PrivaPrompt backend"
    git push
    ```
-3. Once built, verify `https://<YOUR_HF_USERNAME>-promptveil-backend.hf.space/health`.
+3. Once built, verify `https://<YOUR_HF_USERNAME>-privaprompt-backend.hf.space/health`.
 4. Testers can paste that HTTPS URL in the extension popup under **System → Settings → Analysis server URL**.
 5. *(Optional)* To enable contextual AI detection (ONNX INT8), uncomment the ONNX packages in `requirements.txt` and set the Space variable `ENABLE_ONNX=true` under **Settings → Variables and secrets**.

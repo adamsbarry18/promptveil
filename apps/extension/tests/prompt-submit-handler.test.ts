@@ -42,7 +42,7 @@ class FakeElement {
     const start = () => this;
     let curr: FakeElement | null = start();
     while (curr) {
-      if (selector === '#promptveil-shadow-host' && curr.id === 'promptveil-shadow-host') return curr;
+      if (selector === '#privaprompt-shadow-host' && curr.id === 'privaprompt-shadow-host') return curr;
       if (selector === 'form' && curr.tagName === 'FORM') return curr;
       if (selector.includes('contenteditable') && curr.isContentEditable) return curr;
       if (selector.includes('textarea') && curr.tagName === 'TEXTAREA') return curr;

@@ -11,7 +11,7 @@ describe('base64 binary helpers', () => {
   });
 
   it('round-trips small PDF headers', () => {
-    const sample = new TextEncoder().encode('%PDF-1.4\n%PromptVeil Test');
+    const sample = new TextEncoder().encode('%PDF-1.4\n%PrivaPrompt Test');
     const encoded = bytesToBase64(sample);
     expect(base64ToUint8Array(encoded)).toEqual(sample);
   });

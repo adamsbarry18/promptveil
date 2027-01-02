@@ -1,6 +1,6 @@
 {
   "brand": {
-    "name": "PromptVeil",
+    "name": "PrivaPrompt",
     "tagline": "AI privacy shield"
   },
   "tabs": {
@@ -167,7 +167,7 @@
     "titleSanitize": "Sensitive data detected",
     "titleAlert": "Privacy alert",
     "titleFileError": "File scan unavailable",
-    "descBlock": "PromptVeil blocked the original request. You can cancel or send the anonymized version below.",
+    "descBlock": "PrivaPrompt blocked the original request. You can cancel or send the anonymized version below.",
     "descSanitize": "Review the detected items below and send the anonymized version instead.",
     "descAlert": "Sensitive data matched an alert rule. You can edit your message or proceed.",
     "descFileLocal": "File scanning (PDF, XLSX, images OCR) requires a connected analysis server.",
@@ -179,7 +179,7 @@
     "editMessage": "Edit message",
     "sendAnyway": "Send anyway",
     "close": "Cancel",
-    "privacyFooter": "Processed privately by PromptVeil"
+    "privacyFooter": "Processed privately by PrivaPrompt"
   },
   "progress": {
     "scanning": "Scanning for sensitive data...",

@@ -1,4 +1,4 @@
-"""Stateless inline base64 PDF transport (PromptVeil has no external blob store)."""
+"""Stateless inline base64 PDF transport (PrivaPrompt has no external blob store)."""
 
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
-# Contributing to PromptVeil
+# Contributing to PrivaPrompt
 
-Thank you for contributing to [**PromptVeil**](https://github.com/adamsbarry18/promptveil)!
+Thank you for contributing to [**PrivaPrompt**](https://github.com/adamsbarry18/privaprompt)!
 
 ## Development Setup
 
@@ -31,4 +31,4 @@ make check    # validate catalogs, agents, lint, security, and tests
 ## Maintainer & Contributors
 
 - **Author & Maintainer**: [Adams (`@adamsbarry18`)](https://github.com/adamsbarry18)
-- **Contributors**: See [GitHub Contributors](https://github.com/adamsbarry18/promptveil/graphs/contributors)
+- **Contributors**: See [GitHub Contributors](https://github.com/adamsbarry18/privaprompt/graphs/contributors)

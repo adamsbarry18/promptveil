@@ -11,4 +11,4 @@ alwaysApply: false
 - **Current state only**: Describe what the system *is*, not PR history or migration diaries. Avoid titles like "New Implementation", "Changes", or "Migration".
 - **No process scaffolding**: Never put phase IDs (`P0`, `P1a`), ticket codenames, or links to `.cursor/phased-plans/` inside `apps/`, `packages/`, or `docs/`.
 - **Concise & actionable**: Prefer copy-pasteable commands, keep docs under 500 lines, and use relative links.
-- **Canonical wording**: Use `PromptVeil` and `shield` (`Bouclier` in French UI).
+- **Canonical wording**: Use `PrivaPrompt` and `shield` (`Bouclier` in French UI).

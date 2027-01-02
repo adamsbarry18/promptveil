@@ -1,4 +1,4 @@
-# PromptVeil Browser Extension
+# PrivaPrompt Browser Extension
 
 Cross-browser extension (Chrome MV3, Edge MV3, Firefox) built with **WXT**, **Vue 3**, **TypeScript**, and **Tailwind CSS v4**.
 

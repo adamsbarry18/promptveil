@@ -61,7 +61,7 @@ export default defineConfig({
       ...(isFirefox && {
         browser_specific_settings: {
           gecko: {
-            id: process.env.FIREFOX_GECKO_ID || 'promptveil@promptveil.dev',
+            id: process.env.FIREFOX_GECKO_ID || 'privaprompt@privaprompt.dev',
             strict_min_version: '140.0',
             data_collection_permissions: {
               required: ['none'],

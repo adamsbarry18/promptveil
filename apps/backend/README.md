@@ -1,4 +1,4 @@
-# PromptVeil Backend (Unified FastAPI)
+# PrivaPrompt Backend (Unified FastAPI)
 
 Single-process, stateless, authentication-free AI privacy shield API supporting:
 - **Prompt analysis & anonymization** (Presidio + `BuiltinSpanDetector` + Regex + Substring)

@@ -6,7 +6,7 @@ export type QuickActionOverride = 'policy' | 'sanitize' | 'block' | 'alert';
 export type ThemePreference = 'system' | 'dark' | 'light';
 export type LocalePreference = 'auto' | 'en' | 'fr';
 
-export interface PromptVeilSettings {
+export interface PrivaPromptSettings {
   engineMode: EngineMode;
   backendUrl: string;
   globalPausedUntil: number | null;

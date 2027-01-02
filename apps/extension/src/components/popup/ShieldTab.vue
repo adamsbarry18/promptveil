@@ -203,13 +203,13 @@ import { t } from '@/locales';
 import { isPaused } from '@/storage/settings';
 import type { BackendHealthStatus } from '@/types/shield';
 import type { AIProvider } from '@/types/provider';
-import type { DailyStats, PromptVeilSettings, QuickActionOverride } from '@/types/storage';
+import type { DailyStats, PrivaPromptSettings, QuickActionOverride } from '@/types/storage';
 import PvBadge from '@/components/ui/PvBadge.vue';
 import PvButton from '@/components/ui/PvButton.vue';
 import PvCard from '@/components/ui/PvCard.vue';
 
 const props = defineProps<{
-  settings: PromptVeilSettings;
+  settings: PrivaPromptSettings;
   stats: DailyStats;
   currentHost: string;
   matchedProvider: AIProvider | null;

@@ -1,8 +1,8 @@
-# PromptVeil
+# PrivaPrompt
 
 **Open-source, local-first AI privacy shield for Chrome, Edge, and Firefox.**
 
-PromptVeil protects users from accidentally leaking sensitive data (PII, API keys, credentials, IBANs, government IDs, confidential documents) when chatting with generative AI tools such as **ChatGPT**, **Claude**, **Gemini**, **Grok**, **Perplexity**, **DeepSeek**, and **Mistral Le Chat**.
+PrivaPrompt protects users from accidentally leaking sensitive data (PII, API keys, credentials, IBANs, government IDs, confidential documents) when chatting with generative AI tools such as **ChatGPT**, **Claude**, **Gemini**, **Grok**, **Perplexity**, **DeepSeek**, and **Mistral Le Chat**.
 
 - **Simple 2-app monorepo**: just `apps/extension` + `apps/backend` (no separate inference microservice, no web dashboard, no auth, no SaaS).
 - **Zero SaaS, zero accounts, zero tracking** - MIT licensed, stateless, privacy-first.
@@ -15,11 +15,11 @@ PromptVeil protects users from accidentally leaking sensitive data (PII, API key
 
 ### 1. Download the Browser Extension (`v1.0.1`)
 
-Grab the latest pre-built bundle from [**GitHub Releases (`v1.0.1`)**](https://github.com/adamsbarry18/promptveil/releases/latest):
+Grab the latest pre-built bundle from [**GitHub Releases (`v1.0.1`)**](https://github.com/adamsbarry18/privaprompt/releases/latest):
 
-- **Chrome**: `promptveil-extension-1.0.1-chrome.zip` (unzip → `chrome://extensions` → Developer mode → *Load unpacked*)
-- **Edge**: `promptveil-extension-1.0.1-edge.zip` (unzip → `edge://extensions` → Developer mode → *Load unpacked*)
-- **Firefox**: `promptveil-extension-1.0.1-firefox.zip` (`about:debugging` → *This Firefox* → *Load Temporary Add-on*)
+- **Chrome**: `privaprompt-extension-1.0.1-chrome.zip` (unzip → `chrome://extensions` → Developer mode → *Load unpacked*)
+- **Edge**: `privaprompt-extension-1.0.1-edge.zip` (unzip → `edge://extensions` → Developer mode → *Load unpacked*)
+- **Firefox**: `privaprompt-extension-1.0.1-firefox.zip` (`about:debugging` → *This Firefox* → *Load Temporary Add-on*)
 
 Prompt protection works immediately out of the box in **Local mode** — no server required.
 
@@ -28,14 +28,14 @@ Prompt protection works immediately out of the box in **Local mode** — no serv
 To enable **PDF / DOCX / XLSX / OCR** file analysis and Presidio on your own machine:
 
 ```bash
-docker run -p 8000:8000 ghcr.io/adamsbarry18/promptveil/backend:latest
+docker run -p 8000:8000 ghcr.io/adamsbarry18/privaprompt/backend:latest
 ```
 
 ### 3. Optional Public Demo Server *(Fictional Data Only)*
 
-Want to test file & OCR redaction without running Docker? Paste this URL into **PromptVeil → System → Settings → Analysis server URL** and click **Test**:
+Want to test file & OCR redaction without running Docker? Paste this URL into **PrivaPrompt → System → Settings → Analysis server URL** and click **Test**:
 
-- **Demo URL**: `https://adams21-promptveil-backend.hf.space` ([health check](https://adams21-promptveil-backend.hf.space/health))
+- **Demo URL**: `https://adams21-privaprompt-backend.hf.space` ([health check](https://adams21-privaprompt-backend.hf.space/health))
 
 > **Privacy note:** Free Spaces sleep after inactivity (first request takes ~20–30 s to wake up). Never send real personal, financial, or confidential documents to a public demo server — use fictional test files or self-host locally.
 
@@ -52,7 +52,7 @@ Want to test file & OCR redaction without running Docker? Paste this URL into **
 ## Monorepo Layout
 
 ```text
-promptveil/
+privaprompt/
 ├── apps/
 │   ├── backend/        # Unified stateless FastAPI API (Presidio + Builtin + optional in-process ONNX + Files OCR + SSE)
 │   └── extension/      # WXT + Vue 3 + TypeScript + Tailwind v4 browser extension (Chrome, Edge, Firefox)
@@ -110,7 +110,7 @@ make docker-up
 make docker-up-onnx
 ```
 
-Then open the PromptVeil popup → **Shield** / **Settings** → verify `http://localhost:8000` shows **Connected** (and live `Presidio` / `ONNX` / `OCR` badges).
+Then open the PrivaPrompt popup → **Shield** / **Settings** → verify `http://localhost:8000` shows **Connected** (and live `Presidio` / `ONNX` / `OCR` badges).
 
 ### 3. Local Python Development
 
@@ -132,8 +132,8 @@ make setup-onnx && ENABLE_ONNX=true make dev-backend
 ## Author & Contributors
 
 - **Author & Maintainer**: [Adams (`@adamsbarry18`)](https://github.com/adamsbarry18)
-- **Repository**: [github.com/adamsbarry18/promptveil](https://github.com/adamsbarry18/promptveil)
-- **Contributors**: See [GitHub Contributors](https://github.com/adamsbarry18/promptveil/graphs/contributors) and [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Repository**: [github.com/adamsbarry18/privaprompt](https://github.com/adamsbarry18/privaprompt)
+- **Contributors**: See [GitHub Contributors](https://github.com/adamsbarry18/privaprompt/graphs/contributors) and [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## License
 

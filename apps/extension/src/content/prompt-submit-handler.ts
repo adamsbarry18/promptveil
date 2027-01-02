@@ -4,7 +4,7 @@ import { isExtensionContextInvalidatedError, sendRuntimeMessage } from '@/utils/
 import type { ProviderMatcher } from './provider-matcher';
 import type { ContentUIManager } from './ui-manager';
 
-const SHADOW_HOST_ID = 'promptveil-shadow-host';
+const SHADOW_HOST_ID = 'privaprompt-shadow-host';
 const STOP_BUTTON_RE = /\b(stop|arr[êe]ter|cancel|annuler|pause)\b/i;
 const SEND_LABEL_RE = /\b(send|envoyer|submit|soumettre|ask|demander)\b/i;
 const SEND_TESTID_RE = /send|submit/i;

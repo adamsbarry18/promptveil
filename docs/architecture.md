@@ -1,6 +1,6 @@
-# PromptVeil Architecture
+# PrivaPrompt Architecture
 
-PromptVeil is a streamlined **2-app, open-source, stateless, hybrid AI privacy shield** with zero SaaS dependency, zero authentication, and zero raw data persistence.
+PrivaPrompt is a streamlined **2-app, open-source, stateless, hybrid AI privacy shield** with zero SaaS dependency, zero authentication, and zero raw data persistence.
 
 ## High-Level Flow
 

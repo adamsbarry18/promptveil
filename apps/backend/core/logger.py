@@ -23,7 +23,7 @@ class ColoredFormatter(logging.Formatter):
 
 
 def setup_logger(
-    name: str = "promptveil",
+    name: str = "privaprompt",
     level: int | None = None,
     console_output: bool = True,
 ) -> logging.Logger:
@@ -52,7 +52,7 @@ def setup_logger(
     return logger
 
 
-def get_logger(name: str = "promptveil") -> logging.Logger:
+def get_logger(name: str = "privaprompt") -> logging.Logger:
     logger = logging.getLogger(name)
     if not logger.handlers:
         setup_logger(name=name)

@@ -39,7 +39,7 @@ from domain.shield.service import (
 )
 
 router = APIRouter()
-logger = get_logger("promptveil.routes.shield")
+logger = get_logger("privaprompt.routes.shield")
 
 
 def _active_engine_mode(request: Request) -> str:

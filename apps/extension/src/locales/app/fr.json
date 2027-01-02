@@ -1,6 +1,6 @@
 {
   "brand": {
-    "name": "PromptVeil",
+    "name": "PrivaPrompt",
     "tagline": "Bouclier de confidentialité IA"
   },
   "tabs": {
@@ -167,7 +167,7 @@
     "titleSanitize": "Données sensibles détectées",
     "titleAlert": "Alerte de confidentialité",
     "titleFileError": "Analyse fichier indisponible",
-    "descBlock": "PromptVeil a bloqué la requête originale. Vous pouvez annuler ou envoyer la version anonymisée ci-dessous.",
+    "descBlock": "PrivaPrompt a bloqué la requête originale. Vous pouvez annuler ou envoyer la version anonymisée ci-dessous.",
     "descSanitize": "Vérifiez les éléments détectés ci-dessous et envoyez la version anonymisée.",
     "descAlert": "Des données sensibles correspondent à une règle d'alerte.",
     "descFileLocal": "L'analyse de fichiers (PDF, XLSX, images OCR) nécessite un serveur d'analyse connecté.",
@@ -179,7 +179,7 @@
     "editMessage": "Modifier",
     "sendAnyway": "Envoyer quand même",
     "close": "Annuler",
-    "privacyFooter": "Traité localement par PromptVeil"
+    "privacyFooter": "Traité localement par PrivaPrompt"
   },
   "progress": {
     "scanning": "Analyse de confidentialité...",

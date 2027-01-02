@@ -1,6 +1,6 @@
 # Agent Customizations (`.agents/`)
 
-This directory is the **single source of truth (SSOT)** for PromptVeil's reusable AI Agent Skills, compatible with the Agent Skills open standard (Antigravity, Cursor, and other supporting agents).
+This directory is the **single source of truth (SSOT)** for PrivaPrompt's reusable AI Agent Skills, compatible with the Agent Skills open standard (Antigravity, Cursor, and other supporting agents).
 
 ## Structure
 

@@ -22,7 +22,7 @@ from domain.shield.scanners.span_detector import (
 )
 from domain.shield.validators import ip_address_ok, phone_ok
 
-logger = get_logger("promptveil.span_detector")
+logger = get_logger("privaprompt.span_detector")
 
 
 class OnnxEngineProtocol(Protocol):

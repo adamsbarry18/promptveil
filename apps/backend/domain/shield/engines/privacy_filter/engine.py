@@ -30,7 +30,7 @@ from domain.shield.engines.privacy_filter.types import (
     build_label_space,
 )
 
-logger = get_logger("promptveil.onnx")
+logger = get_logger("privaprompt.onnx")
 _PAD_TOKEN = "<|endoftext|>"
 
 

@@ -5,7 +5,7 @@ import type { ShieldAnalysisResponse, ModalResolution, ProgressDisplay } from '@
 import PolicyModal from '@/components/overlay/PolicyModal.vue';
 import ProgressPill from '@/components/overlay/ProgressPill.vue';
 
-const SHADOW_ROOT_ID = 'promptveil-shadow-host';
+const SHADOW_ROOT_ID = 'privaprompt-shadow-host';
 
 interface OverlayState {
   progressVisible: boolean;

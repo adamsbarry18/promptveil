@@ -10,7 +10,7 @@ help: ## Show available commands
 
 setup: setup-env install-backend install-ext sync-rules sync-agents create-aliases ## Full one-command bootstrap (.env, deps, sync, shell aliases)
 	@echo ""
-	@echo "PromptVeil setup complete."
+	@echo "PrivaPrompt setup complete."
 	@echo "Next steps:"
 	@echo "  1. Reload shell shortcuts : source ~/.zshrc   (or ~/.bashrc)"
 	@echo "  2. Start analysis server  : make dev-backend  (or make docker-up / pv-up)"

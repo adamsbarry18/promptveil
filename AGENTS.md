@@ -1,6 +1,6 @@
-# PromptVeil - Agent Instructions
+# PrivaPrompt - Agent Instructions
 
-PromptVeil is an open-source (MIT), local-first, stateless AI privacy shield protecting prompts and files sent to generative AI services (ChatGPT, Claude, Mistral Le Chat).
+PrivaPrompt is an open-source (MIT), local-first, stateless AI privacy shield protecting prompts and files sent to generative AI services (ChatGPT, Claude, Mistral Le Chat).
 
 ## Repository Layout
 
@@ -14,7 +14,7 @@ PromptVeil is an open-source (MIT), local-first, stateless AI privacy shield pro
 
 1. **No SaaS, no auth, no database, no web dashboard** - All configuration lives inside the 4-tab extension popup.
 2. **Zero raw data persistence or logging** - Never log or persist raw prompts, uploaded file bytes/contents, original filenames, or matched secret values. History stores metadata only.
-3. **Canonical naming** - Brand is `PromptVeil`; domain term is `shield` (`/api/v1/shield/*`, `domain/shield/`, `ShieldAnalysisResponse`, French UI `Bouclier`).
+3. **Canonical naming** - Brand is `PrivaPrompt`; domain term is `shield` (`/api/v1/shield/*`, `domain/shield/`, `ShieldAnalysisResponse`, French UI `Bouclier`).
 4. **Minimal browser permissions** - Keep extension permissions strictly limited to `storage`, `tabs`, `scripting`, and `alarms`.
 5. **Single-process backend with lazy optional ONNX** - `ENABLE_ONNX=false` is the default. Never import `onnxruntime`, `tokenizers`, or `huggingface_hub` at module top level.
 6. **Clean product surface** - Keep working plans, phase IDs, and ticket shorthand out of `apps/`, `packages/`, and `docs/`.

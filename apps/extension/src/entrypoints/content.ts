@@ -6,8 +6,8 @@ import { ContentUIManager } from '@/content/ui-manager';
 import { PROVIDERS_STORAGE_KEY } from '@/storage/providers';
 import type { ProgressDisplay } from '@/types/shield';
 
-const PING_TYPE = 'promptveil:content:ping';
-const PONG_TYPE = 'promptveil:content:pong';
+const PING_TYPE = 'privaprompt:content:ping';
+const PONG_TYPE = 'privaprompt:content:pong';
 
 export default defineContentScript({
   matches: ['<all_urls>'],

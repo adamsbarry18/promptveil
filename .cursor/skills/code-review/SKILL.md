@@ -23,7 +23,7 @@ Do not use this skill for plain summaries of changes or direct implementation re
 4. Read existing tests covering the touched area before reporting coverage gaps.
 5. Check impact on `pyproject.toml`, `package.json`, `wxt.config.ts`, `openapi.json`, `docker-compose.yml`, and `packages/provider-rules/*.json`.
 
-## Risk-Tier Scoping (PromptVeil)
+## Risk-Tier Scoping (PrivaPrompt)
 
 When a diff exceeds ~15 files or ~500 changed lines, triage and review tier-by-tier:
 
@@ -99,4 +99,4 @@ Block | Approve with comments | Approve
 - Prioritize real defects and privacy risks over stylistic preferences.
 - Never invent issues; report "No issues found." when clean.
 - Cite exact file paths, line numbers, and symbols.
-- Keep fixes minimal and aligned with existing PromptVeil conventions.
+- Keep fixes minimal and aligned with existing PrivaPrompt conventions.
