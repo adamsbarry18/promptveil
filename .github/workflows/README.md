@@ -117,4 +117,4 @@ npx wxt submit init
 - All third-party actions are pinned to full Node.js 24 commit SHAs with version comments and updated weekly by `.github/dependabot.yml`.
 - Workflows follow least-privilege `permissions` declarations.
 - Backend release images include native Docker BuildKit SBOM and provenance (`mode=max`) attestations.
-- Hugging Face Git authentication uses an ephemeral `extraheader` passed via `git -c` (tokens are never written into remote URLs or `.git/config`).
+- Hugging Face Git authentication uses an ephemeral `GIT_ASKPASS` helper (cleaned up on exit; tokens are never written into remote URLs, CLI arguments, or `.git/config`).

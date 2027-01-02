@@ -234,12 +234,22 @@ jobs:
           SPACE_DIR="/tmp/hf-space"
           rm -rf "${SPACE_DIR}"
 
-          AUTH_B64="$(printf 'hf:%s' "${HF_TOKEN}" | base64 | tr -d '\n')"
-          echo "::add-mask::${AUTH_B64}"
-          EXTRA_HEADER="AUTHORIZATION: basic ${AUTH_B64}"
+          ASKPASS_SCRIPT="$(mktemp /tmp/hf-askpass.XXXXXX)"
+          trap 'rm -f "${ASKPASS_SCRIPT}"' EXIT
+          cat <<'EOF' > "${ASKPASS_SCRIPT}"
+          #!/usr/bin/env bash
+          case "$1" in
+            *Username*|*username*) printf '%s\n' "${HF_USERNAME}" ;;
+            *Password*|*password*) printf '%s\n' "${HF_TOKEN}" ;;
+            *) exit 1 ;;
+          esac
+          EOF
+          chmod 700 "${ASKPASS_SCRIPT}"
+          export GIT_ASKPASS="${ASKPASS_SCRIPT}"
+          export GIT_TERMINAL_PROMPT=0
+          export HF_USERNAME="${HF_SPACE_REPO%%/*}"
 
-          git -c "http.https://huggingface.co/.extraheader=${EXTRA_HEADER}" \
-            clone --depth 1 "https://huggingface.co/spaces/${HF_SPACE_REPO}" "${SPACE_DIR}"
+          git clone --depth 1 "https://huggingface.co/spaces/${HF_SPACE_REPO}" "${SPACE_DIR}"
 
           # Preserve sdk_version managed by Hugging Face Spaces if not already present.
           python3 - "${SPACE_DIR}/README.md" "${STAGE_DIR}/README.md" <<'PY'
@@ -281,8 +291,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -m "chore(deploy): sync backend (${SHORT_SHA})"
-          git -c "http.https://huggingface.co/.extraheader=${EXTRA_HEADER}" \
-            push origin HEAD:main
+          git push origin HEAD:main
           echo "pushed=true" >> "$GITHUB_OUTPUT"
 
       - name: Verify Space status and /health endpoint
